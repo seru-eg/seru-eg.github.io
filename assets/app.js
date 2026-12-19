@@ -1,8 +1,8 @@
-/* FANAR — maritime legal directory. ES5 only, no dependencies. */
+/* SERU — maritime legal directory. ES5 only, no dependencies. */
 (function () {
   'use strict';
 
-  var CFG = window.FANAR_CONFIG || {};
+  var CFG = window.SERU_CONFIG || window.FANAR_CONFIG || {};
   var SB = CFG.supabaseUrl || '';
   var KEY = CFG.supabaseKey || '';
   var configured = SB.indexOf('http') === 0 && KEY.length > 20;

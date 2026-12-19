@@ -312,3 +312,16 @@ html[dir="ltr"] .checks .chk input { margin-left: 0; margin-right: 6px; }
 .tpl { background: #FCFAF5; border: 1px solid #EAE3D2; padding: 18px; font-family: 'Tajawal', Tahoma, sans-serif; font-size: .92em; line-height: 1.9; white-space: pre-wrap; word-wrap: break-word; margin: 0 0 12px; }
 .lang-sel { background: transparent; color: #C8A45C; border: 1px solid rgba(200,164,92,.55); border-radius: 2px; padding: 5px 8px; font-family: inherit; font-size: .82em; }
 .lang-sel option { color: #16202C; background: #fff; }
+/* ---------- brand marks ---------- */
+.brand .crest { width: 40px; height: 40px; }
+.foot-brand .crest { width: 36px; height: 36px; }
+.hero-brand { margin: 0 0 8px; }
+.hero-lockup { display: block; width: 320px; max-width: 78%; height: auto; }
+html[dir="ltr"] .hero-lockup { margin-left: 0; }
+.seal-img { display: block; width: 230px; height: 230px; margin: 0 auto; }
+.doc-lockup { display: block; width: 260px; max-width: 70%; height: auto; margin: 0 0 22px; }
+@media (max-width: 760px) {
+  .hero-lockup { width: 250px; max-width: 84%; }
+  .seal-img { width: 150px; height: 150px; }
+  .brand .crest { width: 34px; height: 34px; }
+}

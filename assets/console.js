@@ -1,7 +1,7 @@
-/* FANAR — lawyer console. ES5, no dependencies. */
+/* SERU — lawyer console. ES5, no dependencies. */
 (function () {
   'use strict';
-  var CFG = window.FANAR_CONFIG || {};
+  var CFG = window.SERU_CONFIG || window.FANAR_CONFIG || {};
   var SB = CFG.supabaseUrl || '';
   var KEY = CFG.supabaseKey || '';
   var state = { token: null, user: null, cases: [], current: null };
