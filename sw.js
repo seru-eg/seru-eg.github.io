@@ -4,7 +4,7 @@
    weak connection and shows the last saved copy when offline.
    Bump VERSION when the pages change.
    =========================================================== */
-var VERSION = 'seru-v2-2026-12-19b';
+var VERSION = 'seru-v3-2026-12-19c';
 var SHELL = [
   './',
   'index.html',
@@ -113,7 +113,7 @@ self.addEventListener('fetch', function (e) {
     return;
   }
 
-  var isCode = /\.(css|js)$/.test(url.pathname);
+  var isCode = /\.(css|js|json)$/.test(url.pathname);
 
   if (isCode) {
     /* styles and scripts: network first, saved copy when offline */
