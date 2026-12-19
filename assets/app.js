@@ -8,18 +8,22 @@
   var configured = SB.indexOf('http') === 0 && KEY.length > 20;
 
   var SPECS = [
-    { k: 'contracts', ar: 'العقود', en: 'Contracts' },
+    { k: 'contracts', ar: 'توكيلات وعقود', en: 'Powers of attorney and contracts' },
+    { k: 'family', ar: 'أحوال شخصية وأسرة', en: 'Family and personal status' },
     { k: 'labor', ar: 'قانون العمل', en: 'Labour law' },
-    { k: 'family', ar: 'الأحوال الشخصية والأسرة', en: 'Family law' },
+    { k: 'property', ar: 'عقاري وإيجارات', en: 'Property and rent' },
+    { k: 'corporate', ar: 'شركات وتجاري', en: 'Companies and commercial' },
     { k: 'criminal', ar: 'جنائي', en: 'Criminal' },
-    { k: 'property', ar: 'عقاري', en: 'Property and real estate' },
-    { k: 'commercial', ar: 'تجاري وشركات', en: 'Commercial and corporate' },
-    { k: 'admin', ar: 'إداري', en: 'Administrative' },
-    { k: 'tax', ar: 'ضرائب', en: 'Tax' },
-    { k: 'maritime', ar: 'القانون البحري', en: 'Maritime law' },
-    { k: 'compensation', ar: 'التعويضات', en: 'Compensation' },
-    { k: 'general', ar: 'ممارسة عامة', en: 'General practice' }
+    { k: 'admin', ar: 'إداري وتعويضات', en: 'Administrative and compensation' },
+    { k: 'tax', ar: 'ضرائب وتأمينات', en: 'Tax and social insurance' },
+    { k: 'compensation', ar: 'تعويضات وحوادث', en: 'Compensation and accidents' },
+    { k: 'ip', ar: 'ملكية فكرية وعلامات تجارية', en: 'Intellectual property and trademarks' },
+    { k: 'enforcement', ar: 'تنفيذ أحكام وتحكيم', en: 'Enforcement and arbitration' },
+    { k: 'immigration', ar: 'هجرة وتأشيرات', en: 'Immigration and visas' },
+    { k: 'cyber', ar: 'جرائم إلكترونية وحماية مستهلك', en: 'Cybercrime and consumer protection' },
+    { k: 'maritime', ar: 'قانون بحري', en: 'Maritime law' }
   ];
+
 
 
   var GOVS = [
@@ -188,6 +192,8 @@
   function specLabel(k) {
     if (k === 'naval') k = 'maritime';
     if (k === 'personal') k = 'family';
+    if (k === 'commercial') k = 'corporate';
+    if (k === 'general') k = 'contracts';
     for (var i = 0; i < SPECS.length; i++) if (SPECS[i].k === k) return state.lang === 'ar' ? SPECS[i].ar : SPECS[i].en;
     return k || '';
   }
@@ -263,6 +269,16 @@
       for (i = 0; i < COUNTRIES.length; i++) {
         oc.innerHTML += '<option value="' + COUNTRIES[i][0] + '">' + esc(state.lang === 'ar' ? COUNTRIES[i][1] : COUNTRIES[i][2]) + '</option>';
       }
+    }
+    var rs2 = $('rSpec');
+    if (rs2) {
+      rs2.innerHTML = '<option value="">' + (state.lang === 'ar' ? 'كل التخصصات' : 'All specialisations') + '</option>';
+      for (i = 0; i < SPECS.length; i++) rs2.innerHTML += '<option value="' + SPECS[i].k + '">' + esc(state.lang === 'ar' ? SPECS[i].ar : SPECS[i].en) + '</option>';
+    }
+    var rg2 = $('rGov');
+    if (rg2) {
+      rg2.innerHTML = '<option value="">' + (state.lang === 'ar' ? 'كل المحافظات' : 'All governorates') + '</option>';
+      for (i = 0; i < GOVS.length; i++) rg2.innerHTML += '<option value="' + GOVS[i][0] + '">' + esc(state.lang === 'ar' ? GOVS[i][1] : GOVS[i][2]) + '</option>';
     }
     var rg = $('governorate');
     if (rg) {
@@ -963,6 +979,108 @@
     }
   }
 
+  /* ---------- request ---------- */
+  function initRequest() {
+    var f = $('reqForm');
+    if (!f) return;
+    f.onsubmit = function (ev) {
+      if (ev && ev.preventDefault) ev.preventDefault();
+      var ar2 = state.lang === 'ar';
+      var box = $('reqMsg');
+      var name = $('rName').value, phone = $('rPhone').value, body = $('rBody').value;
+      if (!name || !phone || !body) { msg(box, 'err', ar2 ? 'محتاج الاسم والرقم ووصف المشكلة.' : 'Name, number and a description are required.'); return false; }
+      if (!configured) { msg(box, 'err', ar2 ? 'الخدمة مش متوصلة لسه.' : 'The service is not connected yet.'); return false; }
+      var btn = $('rSubmit');
+      btn.disabled = true;
+      var kind = 'lawyer';
+      var km = /[?&]kind=([a-z]+)/.exec(window.location.search);
+      if (km) kind = km[1];
+      api('POST', '/rest/v1/requests', {
+        kind: kind, name: name, phone: phone,
+        governorate: $('rGov').value, specialty: $('rSpec').value,
+        urgency: $('rUrgency').value, body: body
+      }, function (st) {
+        btn.disabled = false;
+        if (st === 201 || st === 200 || st === 204) {
+          f.innerHTML = '<div class="form-msg ok" style="display:block">' + (ar2 ? '<b>تم إرسال طلبك.</b><br>هنراجعه ونوصّله للمحامين المناسبين. سرو مش وسيط ومفيش أي عمولة.' : '<b>Your request was sent.</b><br>It will be reviewed and passed to suitable lawyers. SERU is not an intermediary and takes no commission.') + '</div>';
+        } else {
+          msg(box, 'err', ar2 ? 'تعذر إرسال الطلب. جرّب تاني.' : 'Could not send the request. Try again.');
+        }
+      });
+      return false;
+    };
+  }
+
+  /* ---------- calculator ---------- */
+  function initCalculator() {
+    var b = $('cCalc');
+    if (!b) return;
+    b.onclick = function () {
+      var ar2 = state.lang === 'ar';
+      var num = function (id) { var e = $(id); return e && e.value ? parseFloat(e.value) : 0; };
+      var wage = num('cWage'), months = num('cMonths'), dis = num('cDisability'),
+          treat = num('cTreatment'), costs = num('cCosts'), years = num('cYears');
+      var dues = wage * months;
+      var treatPay = wage * treat * 0.5;
+      var disAmt = wage * (dis / 100) * 12 * 3;
+      var service = wage * years * 0.5;
+      var total = dues + treatPay + disAmt + service + costs;
+      var fmt = function (n) { return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ','); };
+      $('cOut').innerHTML = '<div class="panel"><h3 style="margin-top:0">' + (ar2 ? 'التقدير' : 'The estimate') + '</h3><ul class="kv">' +
+        '<li><b>' + (ar2 ? 'المستحقات المتأخرة' : 'Unpaid dues') + '</b> ' + fmt(dues) + '</li>' +
+        '<li><b>' + (ar2 ? 'بدل فترة العلاج' : 'Treatment allowance') + '</b> ' + fmt(treatPay) + '</li>' +
+        '<li><b>' + (ar2 ? 'مبلغ مرتبط بنسبة العجز' : 'Amount linked to disability') + '</b> ' + fmt(disAmt) + '</li>' +
+        '<li><b>' + (ar2 ? 'بدل خدمة (تقديري)' : 'Service allowance (estimate)') + '</b> ' + fmt(service) + '</li>' +
+        '<li><b>' + (ar2 ? 'مصاريف مباشرة' : 'Direct costs') + '</b> ' + fmt(costs) + '</li>' +
+        '<li><b>' + (ar2 ? 'الإجمالي التقديري' : 'Estimated total') + '</b> <b style="color:#0A1E33">' + fmt(total) + ' ' + (ar2 ? 'جنيه' : 'EGP') + '</b></li>' +
+        '</ul><p class="small" style="margin:10px 0 0">' + (ar2 ? 'ده حساب تقريبي على أرقامك، ومش تقييم قانوني ولا وعد بنتيجة.' : 'This is an arithmetic estimate on your own figures, not a legal assessment and not a promise of any outcome.') + '</p></div>';
+    };
+  }
+
+  /* ---------- templates ---------- */
+  function initTemplates() {
+    var btns = document.querySelectorAll('button[data-copy]');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].onclick = function () {
+        var id = this.getAttribute('data-copy');
+        var el = $(id);
+        if (!el) return;
+        var txt = el.textContent || el.innerText;
+        var done = this;
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = txt;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          done.innerHTML = state.lang === 'ar' ? 'تم النسخ' : 'Copied';
+        } catch (e) {
+          done.innerHTML = state.lang === 'ar' ? 'حدد النص وانسخه يدويًا' : 'Select and copy manually';
+        }
+      };
+    }
+  }
+
+  /* ---------- news ---------- */
+  function initNews() {
+    var box = $('newsList');
+    if (!box) return;
+    if (!configured) { box.innerHTML = '<div class="empty">' + (state.lang === 'ar' ? 'الأخبار مش متوصلة لسه.' : 'News is not connected yet.') + '</div>'; return; }
+    api('GET', '/rest/v1/news?select=title,body,created_at&order=created_at.desc&limit=30', null, function (st, d) {
+      var ar2 = state.lang === 'ar';
+      if (st !== 200 || !d || !d.length) {
+        box.innerHTML = '<div class="empty">' + (ar2 ? 'مفيش أخبار منشورة لسه.' : 'No news published yet.') + '</div>';
+        return;
+      }
+      var h = '';
+      for (var i = 0; i < d.length; i++) {
+        h += '<div class="panel"><h2 style="margin-top:0">' + esc(d[i].title) + '</h2><p class="small">' + esc((d[i].created_at || '').slice(0, 10)) + '</p><p>' + esc(d[i].body || '') + '</p></div>';
+      }
+      box.innerHTML = h;
+    });
+  }
+
   /* ---------- boot ---------- */
   function boot() {
     var saved = null;
@@ -974,6 +1092,10 @@
     initAdmin();
     initAssess();
     initRoute();
+    initRequest();
+    initCalculator();
+    initTemplates();
+    initNews();
     var btn = $('langBtn');
     if (btn) btn.onclick = function () { applyLang(state.lang === 'ar' ? 'en' : 'ar'); };
     var mb = $('menuBtn');
