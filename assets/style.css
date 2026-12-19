@@ -27,7 +27,7 @@ p { margin: 0 0 1em; }
 ul { margin: 0 0 1em; padding: 0 1.2em 0 0; }
 html[dir="ltr"] ul { padding: 0 0 0 1.2em; }
 .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
-.skip { position: absolute; right: -9999px; }
+.skip { position: absolute; top: -60px; right: 10px; }
 .skip:focus { right: 10px; top: 10px; background: #C8A45C; color: #061422; padding: 8px 14px; z-index: 99; }
 
 /* ---------- header ---------- */
