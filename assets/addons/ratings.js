@@ -76,7 +76,8 @@
 
   window.SERU_RATE = { mount: mount };
   function autoMount() {
-  if (auto) {
+    var auto = document.getElementById('seru-rating');
+    if (auto) {
       mount(auto, {
         lawyerId: auto.getAttribute('data-lawyer') || '',
         t: function (ar) {

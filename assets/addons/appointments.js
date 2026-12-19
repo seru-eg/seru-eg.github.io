@@ -66,7 +66,8 @@
 
   window.SERU_APPT = { mount: mount };
   function autoMount() {
-  if (auto) {
+    var auto = document.getElementById('seru-appointment');
+    if (auto) {
       mount(auto, {
         lawyerId: auto.getAttribute('data-lawyer') || '',
         t: function (ar) {
