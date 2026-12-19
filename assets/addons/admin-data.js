@@ -8,6 +8,7 @@
   var SEEN_KEY = 'seru_admin_seen';
   var TICKETS = 'seru_tickets';
   var started = false;
+  var builtLang = null;
 
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
@@ -401,6 +402,7 @@
     var panel = $('panelBox');
     if (!panel || panel.getAttribute('data-ad') === '1') return;
     panel.setAttribute('data-ad', '1');
+    builtLang = document.documentElement.getAttribute('lang') || 'ar';
     css();
     var holder = document.createElement('div');
     holder.id = 'adHolder';
@@ -461,7 +463,13 @@
     if (!ready()) return;
     var panel = $('panelBox');
     if (panel && panel.style.display !== 'none') {
-      if (started) return;
+      if (started && builtLang === (document.documentElement.getAttribute('lang') || 'ar')) return;
+      if (started) {
+        started = false;
+        var oldHolder = $('adHolder');
+        if (oldHolder && oldHolder.parentNode) oldHolder.parentNode.removeChild(oldHolder);
+        panel.removeAttribute('data-ad');
+      }
       started = true;
       build();
     }
