@@ -292,27 +292,19 @@
   /* ---------- language ---------- */
   function applyLang(lang) {
     state.lang = lang;
-    var html = document.documentElement;
-    html.setAttribute('lang', lang);
-    html.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
-    var nodes = document.querySelectorAll('[data-en]');
-    for (var i = 0; i < nodes.length; i++) {
-      var n = nodes[i];
-      if (!n.getAttribute('data-ar')) n.setAttribute('data-ar', n.innerHTML);
-      n.innerHTML = n.getAttribute(lang === 'ar' ? 'data-ar' : 'data-en');
-    }
-    var phs = document.querySelectorAll('[data-ph-en]');
-    for (var j = 0; j < phs.length; j++) {
-      phs[j].setAttribute('placeholder', phs[j].getAttribute(lang === 'ar' ? 'data-ph-ar' : 'data-ph-en') || '');
-    }
-    var btn = $('langBtn');
-    if (btn) btn.innerHTML = lang === 'ar' ? 'EN' : 'ع';
-    try { localStorage.setItem('fanar_lang', lang); } catch (e) {}
-    fillSelects();
-    if (state.lawyers) renderList();
-    if (state.profile) renderProfile(state.profile);
-    if (state.adminToken) loadAdmin();
-    if (state.assess) renderAssess(state.assess);
+    try { localStorage.setItem('seru_lang', lang); } catch (e) {}
+    var sel = $('langSel');
+    if (sel) sel.value = lang;
+    var after = function (dict) {
+      if (window.SERU_I18N) window.SERU_I18N.apply(lang, dict || {});
+      fillSelects();
+      if (state.lawyers) renderList();
+      if (state.profile) renderProfile(state.profile);
+      if (state.adminToken) loadAdmin();
+      if (state.assess) renderAssess(state.assess);
+    };
+    if (window.SERU_I18N) window.SERU_I18N.load(lang, after);
+    else after({});
   }
 
   /* ---------- directory ---------- */
@@ -1333,7 +1325,7 @@
   /* ---------- boot ---------- */
   function boot() {
     var saved = null;
-    try { saved = localStorage.getItem('fanar_lang'); } catch (e) {}
+    try { saved = localStorage.getItem('seru_lang'); } catch (e) {}
     fillSelects();
     initDirectory();
     initProfile();
@@ -1347,14 +1339,14 @@
     initNews();
     initTools();
     initEvidence();
-    var btn = $('langBtn');
-    if (btn) btn.onclick = function () { applyLang(state.lang === 'ar' ? 'en' : 'ar'); };
+    var sel = $('langSel');
+    if (sel) sel.onchange = function () { applyLang(this.value); };
     var mb = $('menuBtn');
     if (mb) mb.onclick = function () {
       var nav = $('nav');
       if (nav) nav.className = nav.className.indexOf('open') === -1 ? 'main-nav open' : 'main-nav';
     };
-    if (saved === 'en') applyLang('en');
+    if (saved && saved !== 'ar') applyLang(saved);
   }
 
   if (document.addEventListener) document.addEventListener('DOMContentLoaded', boot);

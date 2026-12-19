@@ -1,0 +1,68 @@
+/* SERU i18n — locale files under assets/i18n/<code>.json
+   Keys are the Arabic source strings. Missing key -> English. */
+(function () {
+  'use strict';
+  var LANGS = ['ar', 'en', 'fr', 'es', 'de', 'it', 'tr', 'ru', 'el', 'zh', 'hi', 'fil'];
+  var RTL = { ar: true };
+  var cache = {};
+
+  function get(code, cb) {
+    if (code === 'ar' || code === 'en') { cb({}); return; }
+    if (cache[code]) { cb(cache[code]); return; }
+    var x = new XMLHttpRequest();
+    x.open('GET', 'assets/i18n/' + code + '.json', true);
+    x.onreadystatechange = function () {
+      if (x.readyState !== 4) return;
+      var d = {};
+      try { d = JSON.parse(x.responseText) || {}; } catch (e) { d = {}; }
+      cache[code] = d;
+      cb(d);
+    };
+    x.send(null);
+  }
+
+  function inMain(node) {
+    var n = node;
+    while (n && n !== document.body) {
+      if (n.nodeName === 'MAIN') return true;
+      n = n.parentNode;
+    }
+    return false;
+  }
+
+  window.SERU_I18N = {
+    langs: LANGS,
+    isRtl: function (code) { return !!RTL[code]; },
+    load: get,
+    apply: function (code, dict) {
+      var html = document.documentElement;
+      html.setAttribute('lang', code);
+      html.setAttribute('dir', RTL[code] ? 'rtl' : 'ltr');
+      var contentOnly = document.body.getAttribute('data-content') === 'ar-en';
+      var nodes = document.querySelectorAll('[data-en]');
+      for (var i = 0; i < nodes.length; i++) {
+        var n = nodes[i];
+        var ar = n.getAttribute('data-ar') || '';
+        var en = n.getAttribute('data-en') || '';
+        var text;
+        if (code === 'ar') text = ar;
+        else if (code === 'en') text = en;
+        else if (contentOnly && inMain(n)) text = en;
+        else text = dict[ar] || en;
+        if (!n.getAttribute('data-ar')) n.setAttribute('data-ar', n.innerHTML);
+        n.innerHTML = text;
+      }
+      var phs = document.querySelectorAll('[data-ph-en]');
+      for (var j = 0; j < phs.length; j++) {
+        var par = phs[j].getAttribute('data-ph-ar') || '';
+        var pen = phs[j].getAttribute('data-ph-en') || '';
+        var p;
+        if (code === 'ar') p = par;
+        else if (code === 'en') p = pen;
+        else if (contentOnly && inMain(phs[j])) p = pen;
+        else p = dict[par] || pen;
+        phs[j].setAttribute('placeholder', p);
+      }
+    }
+  };
+})();
