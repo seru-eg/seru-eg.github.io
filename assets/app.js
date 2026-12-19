@@ -1100,6 +1100,116 @@
     });
   }
 
+  /* ---------- seafarer tools ---------- */
+  var EXIT_DOCS = [
+    ['جواز السفر وكتاب البحار', 'Passport and seaman\u2019s book'],
+    ['عقد العمل وكل الملاحق', 'Employment contract and all annexes'],
+    ['شهادة مدة الخدمة موقّعة', 'Signed certificate of service'],
+    ['كشف المرتبات أو إيصالات الاستلام', 'Wage slips or receipts'],
+    ['تقرير طبي أو تقرير الحادث إن وجد', 'Medical or accident report, if any'],
+    ['بيانات السفينة (الاسم، العلم، رقم IMO)', 'Vessel details (name, flag, IMO number)'],
+    ['بيانات المالك أو الوكيل وأرقام التواصل', 'Owner or agent details and contacts'],
+    ['شهادات الكفاءة والتأهيل', 'Certificates of competency'],
+    ['إيصالات المصاريف اللي دفعتها', 'Receipts for costs you paid'],
+    ['صور أو تسجيلات للواقعة', 'Photos or recordings of the event']
+  ];
+
+  function bagKey(t) { return 'seru_bag_' + t; }
+  function exitKey() { return 'seru_exit'; }
+
+  function readChecked(key, len) {
+    var out = {};
+    try {
+      var raw = localStorage.getItem(key);
+      if (raw) out = JSON.parse(raw);
+    } catch (e) { out = {}; }
+    return out;
+  }
+
+  function saveChecked(key, obj) {
+    try { localStorage.setItem(key, JSON.stringify(obj)); } catch (e) {}
+  }
+
+  function renderBag() {
+    var sel = $('bagType');
+    var list = $('bagList');
+    if (!sel || !list) return;
+    var type = sel.value;
+    var data = ASSESS[type] ? ASSESS[type][state.lang] : null;
+    if (!data) return;
+    var checked = readChecked(bagKey(type));
+    var h = '', done = 0;
+    for (var i = 0; i < data.docs.length; i++) {
+      var on = checked['d' + i] ? ' checked' : '';
+      if (checked['d' + i]) done++;
+      h += '<li><label class="chk"><input type="checkbox" data-bag="' + i + '"' + on + '> ' + esc(data.docs[i]) + '</label></li>';
+    }
+    list.innerHTML = h;
+    var pr = $('bagProgress');
+    if (pr) pr.innerHTML = (state.lang === 'ar' ? 'خلصت ' : 'Collected ') + done + ' / ' + data.docs.length;
+    var boxes = list.querySelectorAll('input[data-bag]');
+    for (var j = 0; j < boxes.length; j++) {
+      boxes[j].onchange = function () {
+        var c = readChecked(bagKey(type));
+        c['d' + this.getAttribute('data-bag')] = this.checked;
+        saveChecked(bagKey(type), c);
+        renderBag();
+      };
+    }
+  }
+
+  function renderExit() {
+    var list = $('exitList');
+    if (!list) return;
+    var checked = readChecked(exitKey());
+    var h = '', done = 0;
+    for (var i = 0; i < EXIT_DOCS.length; i++) {
+      var on = checked['e' + i] ? ' checked' : '';
+      if (checked['e' + i]) done++;
+      h += '<li><label class="chk"><input type="checkbox" data-exit="' + i + '"' + on + '> ' + esc(state.lang === 'ar' ? EXIT_DOCS[i][0] : EXIT_DOCS[i][1]) + '</label></li>';
+    }
+    list.innerHTML = h;
+    var pr = $('exitProgress');
+    if (pr) pr.innerHTML = (state.lang === 'ar' ? 'معاك ' : 'You have ') + done + ' / ' + EXIT_DOCS.length;
+    var boxes = list.querySelectorAll('input[data-exit]');
+    for (var j = 0; j < boxes.length; j++) {
+      boxes[j].onchange = function () {
+        var c = readChecked(exitKey());
+        c['e' + this.getAttribute('data-exit')] = this.checked;
+        saveChecked(exitKey(), c);
+        renderExit();
+      };
+    }
+  }
+
+  function initTools() {
+    var sel = $('bagType');
+    if (!sel) return;
+    renderBag();
+    renderExit();
+    sel.onchange = renderBag;
+    var wc = $('wCalc');
+    if (wc) wc.onclick = function () {
+      var ar2 = state.lang === 'ar';
+      var num = function (id) { var e = $(id); return e && e.value ? parseFloat(e.value) : 0; };
+      var wage = num('wWage'), months = num('wMonths'), paid = num('wPaid'), extra = num('wExtra');
+      var due = wage * months + extra;
+      var diff = due - paid;
+      var fmt = function (n) { return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ','); };
+      var h = '<div class="panel" style="margin:0"><ul class="kv">';
+      h += '<li><b>' + (ar2 ? 'المستحق' : 'Earned') + '</b> ' + fmt(due) + '</li>';
+      h += '<li><b>' + (ar2 ? 'المدفوع' : 'Paid') + '</b> ' + fmt(paid) + '</li>';
+      h += '<li><b>' + (ar2 ? 'الفرق' : 'Difference') + '</b> <b style="color:' + (diff > 0 ? '#8C2020' : '#1F5C34') + '">' + fmt(diff) + '</b></li>';
+      h += '</ul>';
+      h += '<p class="small" style="margin:10px 0 0">' + (diff > 0
+        ? (ar2 ? 'قبل ما تنزل من السفينة: اطلب كشف حساب موقّع، وخلّي معاك نسخة من العقد وكشف المرتبات. سجّل الواقعة في أقرب وقت.'
+               : 'Before you leave the vessel: ask for a signed statement of account and keep a copy of the contract and wage slips. Record the matter as early as you can.')
+        : (ar2 ? 'الفرق مش لصالحك على الأرقام دي — راجع البدلات والساعات الإضافية في العقد.'
+               : 'On these figures the difference is not in your favour — check the allowances and overtime in the contract.')) + '</p></div>';
+      $('wOut').innerHTML = h;
+    };
+  }
+
   /* ---------- boot ---------- */
   function boot() {
     var saved = null;
@@ -1115,6 +1225,7 @@
     initCalculator();
     initTemplates();
     initNews();
+    initTools();
     var btn = $('langBtn');
     if (btn) btn.onclick = function () { applyLang(state.lang === 'ar' ? 'en' : 'ar'); };
     var mb = $('menuBtn');
