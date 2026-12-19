@@ -147,6 +147,14 @@
     }
   };
 
+  function T(a, b) {
+    var l = state.lang;
+    if (l === 'ar') return a;
+    if (l === 'en') return b;
+    var d = window.SERU_I18N && window.SERU_I18N.dict;
+    return (d && d[a]) || b;
+  }
+
   var state = { lang: 'ar', lawyers: null, adminToken: null, adminStatus: 'pending', assess: null };
 
   /* ---------- helpers ---------- */
@@ -315,9 +323,9 @@
     return '<div class="lawyer-card">' +
       (l.photo_path ? '<img class="lc-photo" src="' + esc(photoUrl(l.photo_path)) + '" alt="">' : '') +
       '<h3><a href="' + href + '">' + esc(l.full_name) + '</a></h3>' +
-      '<p class="spec">' + esc(specList(l.specialties)) + (l.bar_year ? ' · ' + (ar ? 'قيد ' : 'Bar ') + esc(l.bar_year) : '') + '</p>' +
+      '<p class="spec">' + esc(specList(l.specialties)) + (l.bar_year ? ' · ' + (T('قيد ', 'Bar ')) + esc(l.bar_year) : '') + '</p>' +
       '<p class="meta"><span>' + esc(l.office_name || '') + '</span><span>' + esc(govLabel(l.governorate)) + '</span></p>' +
-      '<a class="btn btn-ghost btn-sm" href="' + href + '">' + (ar ? 'الملف المهني' : 'View profile') + '</a>' +
+      '<a class="btn btn-ghost btn-sm" href="' + href + '">' + (T('الملف المهني', 'View profile')) + '</a>' +
       '</div>';
   }
 
@@ -341,14 +349,14 @@
       out.push(l);
     }
     if (!out.length) {
-      box.innerHTML = '<div class="empty">' + (ar ? 'مفيش محامين منشورين مطابقين للبحث لسه. جرّب تغيّر التخصص أو المحافظة.' : 'No published lawyers match this search yet. Try a different specialisation or governorate.') + '</div>';
+      box.innerHTML = '<div class="empty">' + (T('مفيش محامين منشورين مطابقين للبحث لسه. جرّب تغيّر التخصص أو المحافظة.', 'No published lawyers match this search yet. Try a different specialisation or governorate.')) + '</div>';
     } else {
       var html = '';
       for (i = 0; i < out.length; i++) html += lawyerCard(out[i]);
       box.innerHTML = html;
     }
     var c = $('count');
-    if (c) c.innerHTML = ar ? ('عدد النتائج: ' + out.length) : ('Results: ' + out.length);
+    if (c) c.innerHTML = (state.lang === 'ar') ? ('عدد النتائج: ' + out.length) : ('Results: ' + out.length);
   }
 
   function initDirectory() {
@@ -384,18 +392,18 @@
     html += '<div class="panel">';
     if (l.photo_path) html += '<img class="pf-photo" src="' + esc(photoUrl(l.photo_path)) + '" alt="' + esc(l.full_name) + '">';
     html += '<span class="badge badge-gold">' + esc(specList(l.specialties)) + '</span>';
-    if (hasVal(l.specialties, 'maritime') || hasVal(l.specialties, 'naval')) html += ' <span class="badge">' + (ar ? 'بيشتغل في القضايا البحرية' : 'Handles maritime cases') + '</span>';
+    if (hasVal(l.specialties, 'maritime') || hasVal(l.specialties, 'naval')) html += ' <span class="badge">' + (T('بيشتغل في القضايا البحرية', 'Handles maritime cases')) + '</span>';
     html += '<h1 style="margin:10px 0 4px">' + esc(l.full_name) + '</h1>';
     html += '<p class="small" style="margin:0 0 16px">' + esc(l.office_name || '') + (l.governorate ? ' — ' + esc(govLabel(l.governorate)) : '') + '</p>';
     if (l.bio) html += '<p>' + esc(l.bio) + '</p>';
     if (l.expertise) {
-      html += '<h2>' + (ar ? 'مجالات الخبرة' : 'Areas of expertise') + '</h2><p>' + esc(l.expertise) + '</p>';
+      html += '<h2>' + (T('مجالات الخبرة', 'Areas of expertise')) + '</h2><p>' + esc(l.expertise) + '</p>';
     }
     if (l.certificates) {
-      html += '<h2>' + (ar ? 'شهادات مهنية' : 'Professional certificates') + '</h2><p>' + esc(l.certificates) + '</p>';
+      html += '<h2>' + (T('شهادات مهنية', 'Professional certificates')) + '</h2><p>' + esc(l.certificates) + '</p>';
     }
     if (l.office_photos && l.office_photos.length) {
-      html += '<h2>' + (ar ? 'صور المكتب' : 'Office photos') + '</h2><div class="office-gallery">';
+      html += '<h2>' + (T('صور المكتب', 'Office photos')) + '</h2><div class="office-gallery">';
       for (var p = 0; p < l.office_photos.length; p++) {
         html += '<img src="' + esc(photoUrl(l.office_photos[p])) + '" alt="">';
       }
@@ -404,23 +412,23 @@
     html += '</div>';
     html += '</div>';
     html += '<div class="profile-side">';
-    html += '<div class="panel"><h2>' + (ar ? 'البيانات المهنية' : 'Professional details') + '</h2><ul class="kv">';
-    html += '<li><b>' + (ar ? 'رقم القيد' : 'Bar number') + '</b> ' + esc(l.bar_number || '—') + '</li>';
-    if (l.bar_year) html += '<li><b>' + (ar ? 'سنة القيد' : 'Year') + '</b> ' + esc(l.bar_year) + '</li>';
-    html += '<li><b>' + (ar ? 'التخصصات' : 'Specialisations') + '</b> ' + esc(specList(l.specialties)) + '</li>';
-    if (l.languages && l.languages.length) html += '<li><b>' + (ar ? 'اللغات' : 'Languages') + '</b> ' + esc(l.languages.join(' · ')) + '</li>';
-    if (l.years_experience) html += '<li><b>' + (ar ? 'سنوات الخبرة' : 'Experience') + '</b> ' + esc(l.years_experience) + (ar ? ' سنة' : ' years') + '</li>';
-    html += '<li><b>' + (ar ? 'المحافظة' : 'Governorate') + '</b> ' + esc(govLabel(l.governorate)) + '</li>';
-    if (l.office_name) html += '<li><b>' + (ar ? 'المكتب' : 'Office') + '</b> ' + esc(l.office_name) + '</li>';
-    if (l.address) html += '<li><b>' + (ar ? 'العنوان' : 'Address') + '</b> ' + esc(l.address) + '</li>';
+    html += '<div class="panel"><h2>' + (T('البيانات المهنية', 'Professional details')) + '</h2><ul class="kv">';
+    html += '<li><b>' + (T('رقم القيد', 'Bar number')) + '</b> ' + esc(l.bar_number || '—') + '</li>';
+    if (l.bar_year) html += '<li><b>' + (T('سنة القيد', 'Year')) + '</b> ' + esc(l.bar_year) + '</li>';
+    html += '<li><b>' + (T('التخصصات', 'Specialisations')) + '</b> ' + esc(specList(l.specialties)) + '</li>';
+    if (l.languages && l.languages.length) html += '<li><b>' + (T('اللغات', 'Languages')) + '</b> ' + esc(l.languages.join(' · ')) + '</li>';
+    if (l.years_experience) html += '<li><b>' + (T('سنوات الخبرة', 'Experience')) + '</b> ' + esc(l.years_experience) + (T(' سنة', ' years')) + '</li>';
+    html += '<li><b>' + (T('المحافظة', 'Governorate')) + '</b> ' + esc(govLabel(l.governorate)) + '</li>';
+    if (l.office_name) html += '<li><b>' + (T('المكتب', 'Office')) + '</b> ' + esc(l.office_name) + '</li>';
+    if (l.address) html += '<li><b>' + (T('العنوان', 'Address')) + '</b> ' + esc(l.address) + '</li>';
     html += '</ul>';
-    if (l.map_link) html += '<p style="margin:14px 0 0"><a class="btn btn-ghost btn-block" href="' + esc(l.map_link) + '" target="_blank" rel="nofollow">' + (ar ? 'الموقع على الخريطة' : 'Location on the map') + '</a></p>';
+    if (l.map_link) html += '<p style="margin:14px 0 0"><a class="btn btn-ghost btn-block" href="' + esc(l.map_link) + '" target="_blank" rel="nofollow">' + (T('الموقع على الخريطة', 'Location on the map')) + '</a></p>';
     html += '</div>';
-    html += '<div class="panel"><h2>' + (ar ? 'التواصل' : 'Contact') + '</h2>';
-    if (phone) html += '<p><a class="btn btn-dark btn-block" href="tel:' + esc(phone) + '">' + (ar ? 'اتصال' : 'Call') + ' ' + esc(l.phone) + '</a></p>';
-    if (wa) html += '<p><a class="btn btn-ghost btn-block" href="https://wa.me/' + esc(wa) + '" rel="nofollow">' + (ar ? 'واتساب' : 'WhatsApp') + '</a></p>';
+    html += '<div class="panel"><h2>' + (T('التواصل', 'Contact')) + '</h2>';
+    if (phone) html += '<p><a class="btn btn-dark btn-block" href="tel:' + esc(phone) + '">' + (T('اتصال', 'Call')) + ' ' + esc(l.phone) + '</a></p>';
+    if (wa) html += '<p><a class="btn btn-ghost btn-block" href="https://wa.me/' + esc(wa) + '" rel="nofollow">' + (T('واتساب', 'WhatsApp')) + '</a></p>';
     if (l.email) html += '<p><a class="btn btn-ghost btn-block" href="mailto:' + esc(l.email) + '">' + esc(l.email) + '</a></p>';
-    html += '<p class="small" style="margin-top:14px">' + (ar ? 'الأتعاب والاتفاق بينك وبين المحامي مباشرة.' : 'Fees and terms are agreed directly between you and the lawyer.') + '</p>';
+    html += '<p class="small" style="margin-top:14px">' + (T('الأتعاب والاتفاق بينك وبين المحامي مباشرة.', 'Fees and terms are agreed directly between you and the lawyer.')) + '</p>';
     html += '</div></div></div>';
     box.innerHTML = html;
   }
@@ -511,28 +519,28 @@
     var ar = state.lang === 'ar';
     var box = $('regMsg');
     var v = function (id) { var e = $(id); return e ? (e.value || '').replace(/^\s+|\s+$/g, '') : ''; };
-    var need = [['full_name', ar ? 'الاسم الكامل' : 'Full name'], ['bar_number', ar ? 'رقم القيد' : 'Bar number'],
-      ['bar_expiry', ar ? 'تاريخ انتهاء العضوية' : 'Membership expiry'],
-      ['governorate', ar ? 'المحافظة' : 'Governorate'], ['office_name', ar ? 'اسم المكتب' : 'Office name'],
-      ['phone', ar ? 'رقم الموبايل' : 'Mobile number'], ['bio', ar ? 'النبذة' : 'Biography']];
+    var need = [['full_name', T('الاسم الكامل', 'Full name')], ['bar_number', T('رقم القيد', 'Bar number')],
+      ['bar_expiry', T('تاريخ انتهاء العضوية', 'Membership expiry')],
+      ['governorate', T('المحافظة', 'Governorate')], ['office_name', T('اسم المكتب', 'Office name')],
+      ['phone', T('رقم الموبايل', 'Mobile number')], ['bio', T('النبذة', 'Biography')]];
     for (var i = 0; i < need.length; i++) {
-      if (!v(need[i][0])) { msg(box, 'err', (ar ? 'محتاج تدخل: ' : 'Please fill in: ') + need[i][1]); return false; }
+      if (!v(need[i][0])) { msg(box, 'err', (T('محتاج تدخل: ', 'Please fill in: ')) + need[i][1]); return false; }
     }
     var expiry = v('bar_expiry');
     if (expiry) {
       var today = new Date();
       var t = today.getFullYear() + '-' + ('0' + (today.getMonth() + 1)).slice(-2) + '-' + ('0' + today.getDate()).slice(-2);
-      if (expiry < t) { msg(box, 'err', ar ? 'تاريخ انتهاء العضوية في الماضي — لازم تكون العضوية سارية.' : 'The membership expiry date is in the past — the membership must be valid.'); return false; }
+      if (expiry < t) { msg(box, 'err', T('تاريخ انتهاء العضوية في الماضي — لازم تكون العضوية سارية.', 'The membership expiry date is in the past — the membership must be valid.')); return false; }
     }
     if (!$('pledge') || !$('pledge').checked) {
-      msg(box, 'err', ar ? 'لازم توافق على الإقرار قبل الإرسال.' : 'You must accept the declaration before submitting.');
+      msg(box, 'err', T('لازم توافق على الإقرار قبل الإرسال.', 'You must accept the declaration before submitting.'));
       return false;
     }
-    if (!configured) { msg(box, 'err', ar ? 'التسجيل مش متوصل بقاعدة البيانات لسه.' : 'Registration is not connected to the database yet.'); return false; }
+    if (!configured) { msg(box, 'err', T('التسجيل مش متوصل بقاعدة البيانات لسه.', 'Registration is not connected to the database yet.')); return false; }
 
     var btn = $('regSubmit');
-    if (btn) { btn.disabled = true; btn.innerHTML = ar ? 'بيتم الإرسال...' : 'Submitting...'; }
-    msg(box, 'info', ar ? 'بيتم رفع المستندات وإرسال الملف...' : 'Uploading documents and submitting...');
+    if (btn) { btn.disabled = true; btn.innerHTML = T('بيتم الإرسال...', 'Submitting...'); }
+    msg(box, 'info', T('بيتم رفع المستندات وإرسال الملف...', 'Uploading documents and submitting...'));
 
     var barCard = $('bar_card') && $('bar_card').files ? $('bar_card').files[0] : null;
     var taxCard = $('tax_card') && $('tax_card').files ? $('tax_card').files[0] : null;
@@ -556,8 +564,8 @@
       compressImage(job.f, job.max, function (f) {
         uploadFile(f, job.bucket, 'reg', function (err, path) {
           if (err) {
-            if (btn) { btn.disabled = false; btn.innerHTML = ar ? 'إرسال الملف للمراجعة' : 'Submit the profile for review'; }
-            msg(box, 'err', ar ? 'حصل خطأ في رفع أحد الملفات. جرّب تاني أو ارفع ملف أصغر.' : 'One of the files failed to upload. Try again or upload a smaller file.');
+            if (btn) { btn.disabled = false; btn.innerHTML = T('إرسال الملف للمراجعة', 'Submit the profile for review'); }
+            msg(box, 'err', T('حصل خطأ في رفع أحد الملفات. جرّب تاني أو ارفع ملف أصغر.', 'One of the files failed to upload. Try again or upload a smaller file.'));
             return;
           }
           if (job.key === 'cases') paths.cases.push(path);
@@ -571,8 +579,8 @@
     function submitRow() {
       var specs = checkedValues('spec');
       if (!specs.length) {
-        if (btn) { btn.disabled = false; btn.innerHTML = ar ? 'إرسال الملف للمراجعة' : 'Submit the profile for review'; }
-        msg(box, 'err', ar ? 'اختار تخصص واحد على الأقل.' : 'Choose at least one specialisation.');
+        if (btn) { btn.disabled = false; btn.innerHTML = T('إرسال الملف للمراجعة', 'Submit the profile for review'); }
+        msg(box, 'err', T('اختار تخصص واحد على الأقل.', 'Choose at least one specialisation.'));
         return;
       }
       var body = {
@@ -608,24 +616,24 @@
       var pass = $('pass') ? $('pass').value : '';
       var pass2 = $('pass2') ? $('pass2').value : '';
       if (!email || !pass) {
-        if (btn) { btn.disabled = false; btn.innerHTML = ar ? 'إرسال الملف للمراجعة' : 'Submit the profile for review'; }
-        msg(box, 'err', ar ? 'محتاج بريد إلكتروني وكلمة سر للدخول لسكرتير المحامي.' : 'An email and a password are needed to sign in to the lawyer console.');
+        if (btn) { btn.disabled = false; btn.innerHTML = T('إرسال الملف للمراجعة', 'Submit the profile for review'); }
+        msg(box, 'err', T('محتاج بريد إلكتروني وكلمة سر للدخول لسكرتير المحامي.', 'An email and a password are needed to sign in to the lawyer console.'));
         return;
       }
       if (pass.length < 6 || pass !== pass2) {
-        if (btn) { btn.disabled = false; btn.innerHTML = ar ? 'إرسال الملف للمراجعة' : 'Submit the profile for review'; }
-        msg(box, 'err', ar ? 'كلمة السر لازم 6 حروف على الأقل ومتطابقة في الحقلين.' : 'The password must be at least 6 characters and match in both fields.');
+        if (btn) { btn.disabled = false; btn.innerHTML = T('إرسال الملف للمراجعة', 'Submit the profile for review'); }
+        msg(box, 'err', T('كلمة السر لازم 6 حروف على الأقل ومتطابقة في الحقلين.', 'The password must be at least 6 characters and match in both fields.'));
         return;
       }
       function insertProfile(token) {
         api('POST', '/rest/v1/lawyers', body, function (st) {
-          if (btn) { btn.disabled = false; btn.innerHTML = ar ? 'إرسال الملف للمراجعة' : 'Submit the profile for review'; }
+          if (btn) { btn.disabled = false; btn.innerHTML = T('إرسال الملف للمراجعة', 'Submit the profile for review'); }
           if (st === 201 || st === 200 || st === 204) {
             $('regForm').innerHTML = '<div class="form-msg ok" style="display:block">' +
-              (ar ? '<b>تم إنشاء حسابك وإرسال ملفك للمراجعة.</b><br>هنراجعه يدويًا، ولو اتقبل هيظهر في دليل المحامين. تقدر تدخل <a href="console.html">لوحة المحامي</a> بنفس البريد وكلمة السر من دلوقتي.'
+              ((state.lang === 'ar') ? '<b>تم إنشاء حسابك وإرسال ملفك للمراجعة.</b><br>هنراجعه يدويًا، ولو اتقبل هيظهر في دليل المحامين. تقدر تدخل <a href="console.html">لوحة المحامي</a> بنفس البريد وكلمة السر من دلوقتي.'
                   : '<b>Your account is created and your profile is submitted for review.</b><br>It will be reviewed by hand and published once approved. You can sign in to the <a href="console.html">lawyer console</a> with the same email and password now.') + '</div>';
           } else {
-            msg(box, 'err', ar ? 'حصل خطأ أثناء إرسال الملف. جرّب تاني.' : 'Something went wrong while submitting. Try again.');
+            msg(box, 'err', T('حصل خطأ أثناء إرسال الملف. جرّب تاني.', 'Something went wrong while submitting. Try again.'));
           }
         }, token);
       }
@@ -639,23 +647,23 @@
               body.user_id = d2.user.id;
               insertProfile(d2.access_token);
             } else {
-              if (btn) { btn.disabled = false; btn.innerHTML = ar ? 'إرسال الملف للمراجعة' : 'Submit the profile for review'; }
-              msg(box, 'err', ar ? 'البريد ده مستخدم قبل كده بكلمة سر تانية. جرّب تدخل من لوحة المحامي أو استخدم بريد تاني.' : 'This email is already used with a different password. Sign in from the lawyer console or use another email.');
+              if (btn) { btn.disabled = false; btn.innerHTML = T('إرسال الملف للمراجعة', 'Submit the profile for review'); }
+              msg(box, 'err', T('البريد ده مستخدم قبل كده بكلمة سر تانية. جرّب تدخل من لوحة المحامي أو استخدم بريد تاني.', 'This email is already used with a different password. Sign in from the lawyer console or use another email.'));
             }
           });
         }
       });
       return;
       api('POST', '/rest/v1/lawyers', body, function (st) {
-        if (btn) { btn.disabled = false; btn.innerHTML = ar ? 'إرسال الملف للمراجعة' : 'Submit the profile for review'; }
+        if (btn) { btn.disabled = false; btn.innerHTML = T('إرسال الملف للمراجعة', 'Submit the profile for review'); }
         if (st === 201 || st === 200 || st === 204) {
           $('regForm').innerHTML = '<div class="form-msg ok" style="display:block">' +
-            (ar ? '<b>تم إرسال ملفك للمراجعة.</b><br>هنراجعه يدويًا، ولو اتقبل هيظهر في دليل المحامين. مش بنشر أي ملف قبل المراجعة.'
+            ((state.lang === 'ar') ? '<b>تم إرسال ملفك للمراجعة.</b><br>هنراجعه يدويًا، ولو اتقبل هيظهر في دليل المحامين. مش بنشر أي ملف قبل المراجعة.'
                 : '<b>Your profile has been submitted for review.</b><br>It will be reviewed by hand and published in the directory once approved. Nothing is published before review.') + '</div>';
         } else if (st === 401 || st === 403) {
-          msg(box, 'err', ar ? 'التسجيل مش مسموح دلوقتي. تواصل مع الإدارة.' : 'Registration is not allowed right now. Please contact the administration.');
+          msg(box, 'err', T('التسجيل مش مسموح دلوقتي. تواصل مع الإدارة.', 'Registration is not allowed right now. Please contact the administration.'));
         } else {
-          msg(box, 'err', ar ? 'حصل خطأ أثناء الإرسال. تأكد إن تاريخ العضوية ساري وجرّب تاني.' : 'Something went wrong. Check that the membership date is valid and try again.');
+          msg(box, 'err', T('حصل خطأ أثناء الإرسال. تأكد إن تاريخ العضوية ساري وجرّب تاني.', 'Something went wrong. Check that the membership date is valid and try again.'));
         }
       });
     }
@@ -723,15 +731,15 @@
     var box = $('adminList');
     if (!box) return;
     var ar = state.lang === 'ar';
-    box.innerHTML = '<p class="loading">' + (ar ? 'بيتم التحميل...' : 'Loading...') + '</p>';
+    box.innerHTML = '<p class="loading">' + (T('بيتم التحميل...', 'Loading...')) + '</p>';
     if (state.adminStatus === 'news') {
-      var h = '<div class="form-card" style="margin-bottom:18px"><div class="field"><label>' + (ar ? 'عنوان الخبر' : 'Title') + '</label><input type="text" id="nwTitle"></div>' +
-        '<div class="field"><label>' + (ar ? 'نص الخبر' : 'Body') + '</label><textarea id="nwBody"></textarea></div>' +
-        '<button class="btn btn-gold btn-sm" type="button" id="nwSave">' + (ar ? 'نشر الخبر' : 'Publish') + '</button></div><div id="nwList"></div>';
+      var h = '<div class="form-card" style="margin-bottom:18px"><div class="field"><label>' + (T('عنوان الخبر', 'Title')) + '</label><input type="text" id="nwTitle"></div>' +
+        '<div class="field"><label>' + (T('نص الخبر', 'Body')) + '</label><textarea id="nwBody"></textarea></div>' +
+        '<button class="btn btn-gold btn-sm" type="button" id="nwSave">' + (T('نشر الخبر', 'Publish')) + '</button></div><div id="nwList"></div>';
       box.innerHTML = h;
       api('GET', '/rest/v1/news?select=id,title,body,created_at&order=created_at.desc&limit=30', null, function (st, d) {
         var l = $('nwList');
-        if (st !== 200 || !d || !d.length) { l.innerHTML = '<div class="empty">' + (ar ? 'مفيش أخبار.' : 'No news.') + '</div>'; return; }
+        if (st !== 200 || !d || !d.length) { l.innerHTML = '<div class="empty">' + (T('مفيش أخبار.', 'No news.')) + '</div>'; return; }
         var out = '';
         for (var i = 0; i < d.length; i++) out += '<div class="req"><h3>' + esc(d[i].title) + '</h3><p class="small">' + esc((d[i].created_at || '').slice(0, 10)) + '</p><p>' + esc(d[i].body || '') + '</p></div>';
         l.innerHTML = out;
@@ -747,30 +755,30 @@
     }
     if (state.adminStatus === 'plans') {
       var ph = '<div class="form-card" style="margin-bottom:18px">';
-      ph += '<h3 style="margin:0 0 6px">' + (ar ? 'الباقات' : 'Plans') + '</h3>';
+      ph += '<h3 style="margin:0 0 6px">' + (T('الباقات', 'Plans')) + '</h3>';
       ph += '<p class="small" style="margin:0 0 12px">' + (ar
         ? 'التفعيل يدوي من هنا. مفيش دفع جوه الموقع ومفيش أسعار معروضة.'
         : 'Activation is manual from here. There is no payment inside the site and no prices are shown.') + '</p>';
       ph += '<dl style="margin:0">';
-      ph += '<dt>' + (ar ? 'المجاني' : 'Free') + '</dt><dd>' + (ar
+      ph += '<dt>' + (T('المجاني', 'Free')) + '</dt><dd>' + (ar
         ? 'ملف منشور في الدليل، استقبال طلبات الجمهور، متابعة قضية بكود، تنبيهات الجلسات في اللوحة.'
         : 'Published directory profile, public requests, case tracking by code, hearing alerts in the console.') + '</dd><br>';
-      ph += '<dt>' + (ar ? 'pro' : 'pro') + '</dt><dd>' + (ar
+      ph += '<dt>' + (T('pro', 'pro')) + '</dt><dd>' + (ar
         ? 'كل حاجة في المجاني + أولوية في ترتيب الدليل (بدون ترتيب مدفوع داخل نتائج البحث) + صندوق مستندات أوسع + تنبيهات ntfy على الموبايل + مساحة أكبر لتوثيق الخبرة.'
         : 'Everything in Free plus earlier placement in the directory list (no paid ranking inside search results), a larger document box, mobile ntfy alerts, and more room for expertise documentation.') + '</dd>';
       ph += '</dl></div>';
-      box.innerHTML = ph + '<div id="planList"><p class="loading">' + (ar ? 'بيتم التحميل...' : 'Loading...') + '</p></div>';
+      box.innerHTML = ph + '<div id="planList"><p class="loading">' + (T('بيتم التحميل...', 'Loading...')) + '</p></div>';
       api('GET', '/rest/v1/lawyers?select=id,full_name,plan,status,created_at&order=created_at.desc', null, function (st, data) {
         var l = $('planList');
         if (!l) return;
-        if (st !== 200 || !data) { l.innerHTML = '<div class="empty">' + (ar ? 'انتهت الجلسة. سجّل الدخول تاني.' : 'Session expired. Please sign in again.') + '</div>'; return; }
-        if (!data.length) { l.innerHTML = '<div class="empty">' + (ar ? 'مفيش محامين مسجلين لسه.' : 'No registered lawyers yet.') + '</div>'; return; }
+        if (st !== 200 || !data) { l.innerHTML = '<div class="empty">' + (T('انتهت الجلسة. سجّل الدخول تاني.', 'Session expired. Please sign in again.')) + '</div>'; return; }
+        if (!data.length) { l.innerHTML = '<div class="empty">' + (T('مفيش محامين مسجلين لسه.', 'No registered lawyers yet.')) + '</div>'; return; }
         var h = '';
         for (var i = 0; i < data.length; i++) {
           var r = data[i];
-          var stat = r.status === 'approved' ? (ar ? 'منشور' : 'published') : r.status === 'pending' ? (ar ? 'بانتظار المراجعة' : 'pending') : (ar ? r.status : r.status);
+          var stat = r.status === 'approved' ? (T('منشور', 'published')) : r.status === 'pending' ? (T('بانتظار المراجعة', 'pending')) : ((state.lang === 'ar') ? r.status : r.status);
           h += '<div class="req"><div class="req-head"><h3>' + esc(r.full_name || '—') + '</h3><span class="when">' + esc(stat) + '</span></div>';
-          h += '<div class="actions"><label class="small" for="pl_' + esc(r.id) + '" style="margin-left:8px">' + (ar ? 'الباقة' : 'Plan') + '</label> ';
+          h += '<div class="actions"><label class="small" for="pl_' + esc(r.id) + '" style="margin-left:8px">' + (T('الباقة', 'Plan')) + '</label> ';
           h += '<select class="lang-sel" id="pl_' + esc(r.id) + '" data-plan-sel="' + esc(r.id) + '">';
           h += '<option value="free"' + ((r.plan || 'free') === 'free' ? ' selected' : '') + '>free</option>';
           h += '<option value="pro"' + (r.plan === 'pro' ? ' selected' : '') + '>pro</option>';
@@ -784,18 +792,18 @@
     }
     if (state.adminStatus === 'requests') {
       api('GET', '/rest/v1/requests?select=*&order=created_at.desc&limit=100', null, function (st, data) {
-        if (st !== 200 || !data) { box.innerHTML = '<div class="empty">' + (ar ? 'تعذر تحميل الطلبات.' : 'Could not load requests.') + '</div>'; return; }
-        if (!data.length) { box.innerHTML = '<div class="empty">' + (ar ? 'مفيش طلبات.' : 'No requests.') + '</div>'; return; }
+        if (st !== 200 || !data) { box.innerHTML = '<div class="empty">' + (T('تعذر تحميل الطلبات.', 'Could not load requests.')) + '</div>'; return; }
+        if (!data.length) { box.innerHTML = '<div class="empty">' + (T('مفيش طلبات.', 'No requests.')) + '</div>'; return; }
         var h = '';
         for (var i = 0; i < data.length; i++) {
           var r = data[i];
           h += '<div class="req"><div class="req-head"><h3>' + esc(r.name || '—') + '</h3><span class="when">' + esc((r.created_at || '').slice(0, 16).replace('T', ' ')) + '</span></div>';
-          h += '<dl><dt>' + (ar ? 'النوع' : 'Type') + '</dt><dd>' + esc(r.kind) + '</dd><br>';
-          h += '<dt>' + (ar ? 'التواصل' : 'Contact') + '</dt><dd>' + esc(r.phone || '') + '</dd><br>';
-          h += '<dt>' + (ar ? 'التخصص' : 'Specialisation') + '</dt><dd>' + esc(specLabel(r.specialty)) + '</dd><br>';
-          h += '<dt>' + (ar ? 'المحافظة' : 'Governorate') + '</dt><dd>' + esc(govLabel(r.governorate)) + '</dd><br>';
-          h += '<dt>' + (ar ? 'الاستعجال' : 'Urgency') + '</dt><dd>' + esc(r.urgency || '') + '</dd><br>';
-          h += '<dt>' + (ar ? 'الطلب' : 'Request') + '</dt><dd>' + esc(r.body || '') + '</dd></dl></div>';
+          h += '<dl><dt>' + (T('النوع', 'Type')) + '</dt><dd>' + esc(r.kind) + '</dd><br>';
+          h += '<dt>' + (T('التواصل', 'Contact')) + '</dt><dd>' + esc(r.phone || '') + '</dd><br>';
+          h += '<dt>' + (T('التخصص', 'Specialisation')) + '</dt><dd>' + esc(specLabel(r.specialty)) + '</dd><br>';
+          h += '<dt>' + (T('المحافظة', 'Governorate')) + '</dt><dd>' + esc(govLabel(r.governorate)) + '</dd><br>';
+          h += '<dt>' + (T('الاستعجال', 'Urgency')) + '</dt><dd>' + esc(r.urgency || '') + '</dd><br>';
+          h += '<dt>' + (T('الطلب', 'Request')) + '</dt><dd>' + esc(r.body || '') + '</dd></dl></div>';
         }
         box.innerHTML = h;
       }, state.adminToken);
@@ -803,7 +811,7 @@
     }
     api('GET', '/rest/v1/lawyers?select=*&order=created_at.desc', null, function (st, data) {
       if (st !== 200 || !data) {
-        box.innerHTML = '<div class="empty">' + (ar ? 'انتهت الجلسة. سجّل الدخول تاني.' : 'Session expired. Please sign in again.') + '</div>';
+        box.innerHTML = '<div class="empty">' + (T('انتهت الجلسة. سجّل الدخول تاني.', 'Session expired. Please sign in again.')) + '</div>';
         return;
       }
       var counts = { pending: 0, approved: 0, rejected: 0, hidden: 0 };
@@ -820,35 +828,35 @@
         html += '<div class="req">';
         html += '<div class="req-head"><h3>' + esc(l.full_name) + '</h3><span class="when">' + esc((l.created_at || '').slice(0, 10)) + '</span></div>';
         html += '<dl>';
-        html += '<dt>' + (ar ? 'رقم القيد' : 'Bar no.') + '</dt><dd>' + esc(l.bar_number || '—') + '</dd><br>';
-        html += '<dt>' + (ar ? 'رقم السجل' : 'Register') + '</dt><dd>' + esc(l.bar_record || '—') + '</dd><br>';
-        html += '<dt>' + (ar ? 'سنة القيد' : 'Bar year') + '</dt><dd>' + esc(l.bar_year || '—') + '</dd><br>';
-        html += '<dt>' + (ar ? 'انتهاء العضوية' : 'Membership expiry') + '</dt><dd>' + esc(l.bar_expiry || '—') + '</dd><br>';
-        html += '<dt>' + (ar ? 'التخصص' : 'Specialisation') + '</dt><dd>' + esc(specLabel(l.specialty)) + '</dd><br>';
-        html += '<dt>' + (ar ? 'المحافظة' : 'Governorate') + '</dt><dd>' + esc(govLabel(l.governorate)) + '</dd><br>';
-        html += '<dt>' + (ar ? 'المكتب' : 'Office') + '</dt><dd>' + esc(l.office_name || '—') + ' — ' + esc(l.address || '') + '</dd><br>';
-        html += '<dt>' + (ar ? 'التواصل' : 'Contact') + '</dt><dd>' + esc(l.phone || '') + (l.whatsapp ? ' / ' + esc(l.whatsapp) : '') + (l.email ? ' / ' + esc(l.email) : '') + '</dd><br>';
-        html += '<dt>' + (ar ? 'النبذة' : 'Biography') + '</dt><dd>' + esc(l.bio || '—') + '</dd>';
-        if (l.cases_summary) html += '<br><dt>' + (ar ? 'قضايا' : 'Cases') + '</dt><dd>' + esc(l.cases_summary) + '</dd>';
+        html += '<dt>' + (T('رقم القيد', 'Bar no.')) + '</dt><dd>' + esc(l.bar_number || '—') + '</dd><br>';
+        html += '<dt>' + (T('رقم السجل', 'Register')) + '</dt><dd>' + esc(l.bar_record || '—') + '</dd><br>';
+        html += '<dt>' + (T('سنة القيد', 'Bar year')) + '</dt><dd>' + esc(l.bar_year || '—') + '</dd><br>';
+        html += '<dt>' + (T('انتهاء العضوية', 'Membership expiry')) + '</dt><dd>' + esc(l.bar_expiry || '—') + '</dd><br>';
+        html += '<dt>' + (T('التخصص', 'Specialisation')) + '</dt><dd>' + esc(specLabel(l.specialty)) + '</dd><br>';
+        html += '<dt>' + (T('المحافظة', 'Governorate')) + '</dt><dd>' + esc(govLabel(l.governorate)) + '</dd><br>';
+        html += '<dt>' + (T('المكتب', 'Office')) + '</dt><dd>' + esc(l.office_name || '—') + ' — ' + esc(l.address || '') + '</dd><br>';
+        html += '<dt>' + (T('التواصل', 'Contact')) + '</dt><dd>' + esc(l.phone || '') + (l.whatsapp ? ' / ' + esc(l.whatsapp) : '') + (l.email ? ' / ' + esc(l.email) : '') + '</dd><br>';
+        html += '<dt>' + (T('النبذة', 'Biography')) + '</dt><dd>' + esc(l.bio || '—') + '</dd>';
+        if (l.cases_summary) html += '<br><dt>' + (T('قضايا', 'Cases')) + '</dt><dd>' + esc(l.cases_summary) + '</dd>';
         html += '</dl>';
         html += '<ul class="doc-list">';
-        if (l.bar_card_path) html += '<li>' + (ar ? 'كارنيه العضوية: ' : 'Bar card: ') + '<a href="#" data-doc="' + esc(l.bar_card_path) + '">' + (ar ? 'فتح' : 'Open') + '</a></li>';
-        if (l.tax_card_path) html += '<li>' + (ar ? 'البطاقة الضريبية: ' : 'Tax card: ') + '<a href="#" data-doc="' + esc(l.tax_card_path) + '">' + (ar ? 'فتح' : 'Open') + '</a></li>';
+        if (l.bar_card_path) html += '<li>' + (T('كارنيه العضوية: ', 'Bar card: ')) + '<a href="#" data-doc="' + esc(l.bar_card_path) + '">' + (T('فتح', 'Open')) + '</a></li>';
+        if (l.tax_card_path) html += '<li>' + (T('البطاقة الضريبية: ', 'Tax card: ')) + '<a href="#" data-doc="' + esc(l.tax_card_path) + '">' + (T('فتح', 'Open')) + '</a></li>';
         if (l.case_docs && l.case_docs.length) {
           for (var c = 0; c < l.case_docs.length; c++) {
-            html += '<li>' + (ar ? 'مستند قضية: ' : 'Case doc: ') + '<a href="#" data-doc="' + esc(l.case_docs[c]) + '">' + (ar ? 'فتح' : 'Open') + '</a></li>';
+            html += '<li>' + (T('مستند قضية: ', 'Case doc: ')) + '<a href="#" data-doc="' + esc(l.case_docs[c]) + '">' + (T('فتح', 'Open')) + '</a></li>';
           }
         }
         html += '</ul>';
         html += '<div class="actions">';
-        html += '<span class="badge" style="margin-left:8px">' + (ar ? 'الباقة: ' : 'Plan: ') + esc(l.plan || 'free') + '</span> ';
-        html += '<button class="btn btn-ghost btn-sm" data-plan="' + (l.plan === 'pro' ? 'free' : 'pro') + '" data-id="' + esc(l.id) + '">' + (l.plan === 'pro' ? (ar ? 'إرجاع للمجاني' : 'Set to free') : (ar ? 'تفعيل pro' : 'Activate pro')) + '</button>';
-        if (l.status !== 'approved') html += '<button class="btn btn-dark btn-sm" data-act="approved" data-id="' + esc(l.id) + '">' + (ar ? 'موافقة ونشر' : 'Approve and publish') + '</button>';
-        if (l.status !== 'hidden') html += '<button class="btn btn-ghost btn-sm" data-act="hidden" data-id="' + esc(l.id) + '">' + (ar ? 'إخفاء' : 'Hide') + '</button>';
-        if (l.status !== 'rejected') html += '<button class="btn btn-ghost btn-sm" data-act="rejected" data-id="' + esc(l.id) + '">' + (ar ? 'رفض' : 'Reject') + '</button>';
+        html += '<span class="badge" style="margin-left:8px">' + (T('الباقة: ', 'Plan: ')) + esc(l.plan || 'free') + '</span> ';
+        html += '<button class="btn btn-ghost btn-sm" data-plan="' + (l.plan === 'pro' ? 'free' : 'pro') + '" data-id="' + esc(l.id) + '">' + (l.plan === 'pro' ? (T('إرجاع للمجاني', 'Set to free')) : (T('تفعيل pro', 'Activate pro'))) + '</button>';
+        if (l.status !== 'approved') html += '<button class="btn btn-dark btn-sm" data-act="approved" data-id="' + esc(l.id) + '">' + (T('موافقة ونشر', 'Approve and publish')) + '</button>';
+        if (l.status !== 'hidden') html += '<button class="btn btn-ghost btn-sm" data-act="hidden" data-id="' + esc(l.id) + '">' + (T('إخفاء', 'Hide')) + '</button>';
+        if (l.status !== 'rejected') html += '<button class="btn btn-ghost btn-sm" data-act="rejected" data-id="' + esc(l.id) + '">' + (T('رفض', 'Reject')) + '</button>';
         html += '</div></div>';
       }
-      box.innerHTML = html || ('<div class="empty">' + (ar ? 'مفيش ملفات في القسم ده.' : 'No profiles in this section.') + '</div>');
+      box.innerHTML = html || ('<div class="empty">' + (T('مفيش ملفات في القسم ده.', 'No profiles in this section.')) + '</div>');
       var plans = box.querySelectorAll('button[data-plan]');
       for (var pp = 0; pp < plans.length; pp++) plans[pp].onclick = function () { setPlan(this.getAttribute('data-id'), this.getAttribute('data-plan')); };
       var acts = box.querySelectorAll('button[data-act]');
@@ -935,13 +943,13 @@
     var days = Math.floor((now.getTime() - then.getTime()) / 86400000);
     var ar = state.lang === 'ar';
     if (days < 0) {
-      out.innerHTML = ar ? 'التاريخ ده في المستقبل.' : 'That date is in the future.';
+      out.innerHTML = T('التاريخ ده في المستقبل.', 'That date is in the future.');
       return;
     }
     var months = Math.floor(days / 30);
-    out.innerHTML = (ar ? 'فات على التاريخ ده ' : 'Time since that date: ') + '<b>' + days + '</b> ' +
-      (ar ? 'يوم' : 'days') + ' (≈ ' + months + (ar ? ' شهر' : ' months') + '). ' +
-      (ar ? 'كل يوم بيعدّي ممكن يأثر على موقفك — اسأل محامي متخصص بسرعة.' : 'Every day can affect your position — speak to a specialised lawyer soon.');
+    out.innerHTML = (T('فات على التاريخ ده ', 'Time since that date: ')) + '<b>' + days + '</b> ' +
+      (T('يوم', 'days')) + ' (≈ ' + months + (T(' شهر', ' months')) + '). ' +
+      (T('كل يوم بيعدّي ممكن يأثر على موقفك — اسأل محامي متخصص بسرعة.', 'Every day can affect your position — speak to a specialised lawyer soon.'));
   }
 
   /* ---------- case route ---------- */
@@ -966,22 +974,22 @@
     var portId = portSel ? portSel.value : 'alexandria';
     var portName = '', portCountry = '';
     for (var i = 0; i < PORTS.length; i++) {
-      if (PORTS[i][0] === portId) { portName = ar ? PORTS[i][1] : PORTS[i][2]; portCountry = PORTS[i][3]; }
+      if (PORTS[i][0] === portId) { portName = (state.lang === 'ar') ? PORTS[i][1] : PORTS[i][2]; portCountry = PORTS[i][3]; }
     }
     var ownerCode = $('ownerCountry') ? $('ownerCountry').value : 'EG';
     var caseType = $('routeCase') ? $('routeCase').value : 'injury';
 
-    out.innerHTML = '<p class="loading">' + (ar ? 'بيتم تجهيز المسار...' : 'Building the route...') + '</p>';
+    out.innerHTML = '<p class="loading">' + (T('بيتم تجهيز المسار...', 'Building the route...')) + '</p>';
 
     var roles = [
-      { key: 'flag', code: flagCode, title: ar ? 'دولة العلم' : 'Flag state', where: countryName(flagCode),
-        text: ar ? 'سلطة العلم البحري في ' + countryName(flagCode) + '، والقضاء المختص هناك لو العقد أو القانون بيسمح بكده.'
+      { key: 'flag', code: flagCode, title: T('دولة العلم', 'Flag state'), where: countryName(flagCode),
+        text: (state.lang === 'ar') ? 'سلطة العلم البحري في ' + countryName(flagCode) + '، والقضاء المختص هناك لو العقد أو القانون بيسمح بكده.'
                  : 'The maritime administration of ' + countryName(flagCode) + ', and the competent courts there where the contract or the law allows it.' },
-      { key: 'port', code: portCountry, title: ar ? 'دولة الميناء' : 'Port state', where: portName + (portCountry ? ' — ' + countryName(portCountry) : ''),
-        text: ar ? 'سلطات الميناء وتفتيش العمل البحري في ' + portName + '، والقضاء المحلي، وتقدر تقدم شكوى هناك.'
+      { key: 'port', code: portCountry, title: T('دولة الميناء', 'Port state'), where: portName + (portCountry ? ' — ' + countryName(portCountry) : ''),
+        text: (state.lang === 'ar') ? 'سلطات الميناء وتفتيش العمل البحري في ' + portName + '، والقضاء المحلي، وتقدر تقدم شكوى هناك.'
                  : 'The port authorities and maritime labour inspection at ' + portName + ', the local courts, and you can lodge a complaint there.' },
-      { key: 'owner', code: ownerCode, title: ar ? 'بلد المالك أو المشغّل' : 'Owner / operator country', where: countryName(ownerCode),
-        text: ar ? 'قضاء موطن المالك أو المشغّل في ' + countryName(ownerCode) + '، والتحكيم لو العقد فيه شرط تحكيم.'
+      { key: 'owner', code: ownerCode, title: T('بلد المالك أو المشغّل', 'Owner / operator country'), where: countryName(ownerCode),
+        text: (state.lang === 'ar') ? 'قضاء موطن المالك أو المشغّل في ' + countryName(ownerCode) + '، والتحكيم لو العقد فيه شرط تحكيم.'
                  : 'The courts of the owner or operator in ' + countryName(ownerCode) + ', and arbitration where the contract has an arbitration clause.' }
     ];
 
@@ -999,13 +1007,13 @@
         h += '<p class="small" style="margin:0 0 8px">' + esc(role.where) + '</p>';
         h += '<p>' + esc(role.text) + '</p>';
         if (lawyers.length) {
-          h += '<p class="small" style="margin:10px 0 4px"><b>' + (ar ? 'محامون مسجلون: ' : 'Registered lawyers: ') + '</b></p><ul style="margin:0;padding:0 18px 0 0">';
+          h += '<p class="small" style="margin:10px 0 4px"><b>' + (T('محامون مسجلون: ', 'Registered lawyers: ')) + '</b></p><ul style="margin:0;padding:0 18px 0 0">';
           for (var q = 0; q < lawyers.length; q++) {
             h += '<li><a href="lawyer.html?id=' + encodeURIComponent(lawyers[q].id) + '">' + esc(lawyers[q].full_name) + '</a></li>';
           }
           h += '</ul>';
         } else {
-          h += '<p class="small" style="margin:10px 0 0">' + (ar ? 'مفيش محامين مسجلين في البلد دي لسه.' : 'No lawyers registered in this country yet.') + '</p>';
+          h += '<p class="small" style="margin:10px 0 0">' + (T('مفيش محامين مسجلين في البلد دي لسه.', 'No lawyers registered in this country yet.')) + '</p>';
         }
         h += '</div>';
       }
@@ -1013,13 +1021,13 @@
 
       var t = ASSESS[caseType] ? ASSESS[caseType][state.lang] : null;
       if (t) {
-        h += '<div class="panel"><h2 style="margin-top:0">' + (ar ? 'المستندات المطلوبة' : 'Documents required') + '</h2><ul>';
+        h += '<div class="panel"><h2 style="margin-top:0">' + (T('المستندات المطلوبة', 'Documents required')) + '</h2><ul>';
         for (var d = 0; d < t.docs.length; d++) h += '<li>' + esc(t.docs[d]) + '</li>';
         h += '</ul></div>';
       }
 
-      h += '<div class="panel"><h2 style="margin-top:0">' + (ar ? 'ترتيب الخطوات' : 'Order of the steps') + '</h2><ol>';
-      var steps = ar ? [
+      h += '<div class="panel"><h2 style="margin-top:0">' + (T('ترتيب الخطوات', 'Order of the steps')) + '</h2><ol>';
+      var steps = (state.lang === 'ar') ? [
         'وثّق الواقعة فورًا: صور، تقرير الحادث، بيانات الشهود، وأي مراسلة مع الشركة.',
         'جمّع المستندات الأساسية: العقد، كتاب البحار، جواز السفر، وإثبات الأجر.',
         'اقرا شرط القانون والتحكيم في العقد عشان تحدد الجهة الأنسب.',
