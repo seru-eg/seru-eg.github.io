@@ -48,6 +48,15 @@
     load: get,
     dict: null,
     apply: function (code, dict) {
+      /* never mix two languages on one page: if this page is not fully
+         translated into the chosen language, render the whole page in English */
+      if (code !== 'ar' && code !== 'en') {
+        var probe = document.querySelectorAll('[data-en]');
+        for (var pi = 0; pi < probe.length; pi++) {
+          var pa = probe[pi].getAttribute('data-ar') || '';
+          if (pa && !dict[pa]) { code = 'en'; break; }
+        }
+      }
       var html = document.documentElement;
       html.setAttribute('lang', code);
       html.setAttribute('dir', RTL[code] ? 'rtl' : 'ltr');
