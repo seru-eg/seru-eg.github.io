@@ -133,8 +133,25 @@
     } else {
       lines += '<p class="small">' + (ar() ? 'مفيش مواعيد تقادم قريبة.' : 'No limitation dates coming up.') + '</p>';
     }
-    lines += '</div>';
+    lines += '<div class="form-card" style="margin-top:14px"><h3 style="margin-top:0">' + (ar() ? 'تنبيهات الموبايل (ntfy)' : 'Mobile alerts (ntfy)') + '</h3>' +
+      '<p class="small">' + (ar() ? 'نزّل تطبيق ntfy المجاني، واشترك في موضوع خاص بك، وحط اسمه هنا — وهيوصلك تنبيه قبل الجلسة بيوم وقبلها بساعة حتى لو الموقع مقفول.' : 'Install the free ntfy app, subscribe to a private topic of your own and put its name here — you get an alert a day and an hour before a hearing even when the site is closed.') + '</p>' +
+      '<div class="row"><div class="field" style="width:60%"><label>' + (ar() ? 'اسم الموضوع (Topic)' : 'Topic') + '</label><input type="text" id="ntfyTopic" value="' + esc(state.topic || '') + '" placeholder="seru-xxxxxxxx"></div>' +
+      '<div class="field" style="width:36%"><label>&nbsp;</label><button class="btn btn-ghost btn-sm" type="button" id="ntfyTest">' + (ar() ? 'إرسال تجربة' : 'Send a test') + '</button></div></div>' +
+      '<button class="btn btn-dark btn-sm" type="button" id="ntfySave">' + (ar() ? 'حفظ الموضوع' : 'Save the topic') + '</button>' +
+      '<span class="small" id="ntfyMsg" style="margin-right:10px"></span></div>';
     box.innerHTML = lines;
+    if ($('ntfySave')) $('ntfySave').onclick = function () {
+      api('POST', '/rest/v1/rpc/set_ntfy', { topic: $('ntfyTopic').value }, function (st) {
+        var m = $('ntfyMsg');
+        if (m) m.innerHTML = (st === 200) ? (ar() ? 'اتحفظ.' : 'Saved.') : (ar() ? 'تعذر الحفظ.' : 'Could not save.');
+      }, state.token);
+    };
+    if ($('ntfyTest')) $('ntfyTest').onclick = function () {
+      api('POST', '/rest/v1/rpc/test_ntfy', {}, function (st, d) {
+        var m = $('ntfyMsg');
+        if (m) m.innerHTML = (st === 200 && d === true) ? (ar() ? 'اتبعت تجربة — شوف الموبايل.' : 'Test sent — check your phone.') : (ar() ? 'احفظ الموضوع الأول.' : 'Save the topic first.');
+      }, state.token);
+    };
   }
 
   function renderList() {
