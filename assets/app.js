@@ -1210,6 +1210,105 @@
     };
   }
 
+  /* ---------- evidence box ---------- */
+  var evToken = null, evUser = null;
+
+  function evMsg(kind, text) { var b = $('evMsg'); if (b) { b.className = 'form-msg ' + kind; b.innerHTML = text; } }
+
+  function sha256Hex(buf, cb) {
+    if (window.crypto && window.crypto.subtle && window.crypto.subtle.digest) {
+      window.crypto.subtle.digest('SHA-256', buf).then(function (h) {
+        var a = new Uint8Array(h), s = '';
+        for (var i = 0; i < a.length; i++) s += ('0' + a[i].toString(16)).slice(-2);
+        cb(s);
+      })['catch'](function () { cb(''); });
+      return;
+    }
+    cb('');
+  }
+
+  function evLogin() {
+    var email = $('evEmail').value, pass = $('evPass').value;
+    if (!email || !pass) return;
+    api('POST', '/auth/v1/token?grant_type=password', { email: email, password: pass }, function (st, d) {
+      if (st === 200 && d && d.access_token) { evDone(d); return; }
+      api('POST', '/auth/v1/signup', { email: email, password: pass }, function (st2, d2) {
+        if (st2 === 200 && d2 && d2.access_token) { evDone(d2); return; }
+        evMsg('err', state.lang === 'ar' ? 'البريد أو كلمة السر غير صحيحة.' : 'Wrong email or password.');
+      });
+    });
+  }
+
+  function evDone(d) {
+    evToken = d.access_token; evUser = d.user;
+    try { localStorage.setItem('seru_seafarer', d.access_token); } catch (e) {}
+    $('evAuth').style.display = 'none';
+    $('evPanel').style.display = 'block';
+    evList();
+  }
+
+  function evList() {
+    api('GET', '/rest/v1/evidence?select=name,hash,created_at,note&order=created_at.desc&limit=20', null, function (st, d) {
+      var box = $('evList');
+      var ar2 = state.lang === 'ar';
+      if (st !== 200 || !d || !d.length) { box.innerHTML = '<p class="small">' + (ar2 ? 'مفيش أدلة محفوظة لسه.' : 'No evidence saved yet.') + '</p>'; return; }
+      var h = '<ul class="kv">';
+      for (var i = 0; i < d.length; i++) {
+        h += '<li><b>' + esc(d[i].name || '') + '</b><br><span class="small">' + esc((d[i].created_at || '').slice(0, 16).replace('T', ' ')) + ' · ' + (ar2 ? 'بصمة: ' : 'hash: ') + '<code style="font-size:.8em">' + esc((d[i].hash || '').slice(0, 16)) + '…</code></span></li>';
+      }
+      h += '</ul>';
+      box.innerHTML = h;
+    }, evToken);
+  }
+
+  function evUpload() {
+    var f = $('evFile') && $('evFile').files ? $('evFile').files[0] : null;
+    var ar2 = state.lang === 'ar';
+    if (!f || !evToken) return;
+    var reader = new FileReader();
+    reader.onload = function (e) {
+      sha256Hex(e.target.result, function (hash) {
+        var ext = (f.name || 'file').split('.').pop().toLowerCase();
+        if (!/^(jpg|jpeg|png|mp4|mov|mp3|m4a|wav|webm|pdf)$/.test(ext)) ext = 'bin';
+        var path = evUser.id + '/' + (new Date().getTime()) + '-' + Math.floor(Math.random() * 1e6) + '.' + ext;
+        var x = new XMLHttpRequest();
+        x.open('POST', SB + '/storage/v1/object/evidence/' + path, true);
+        x.setRequestHeader('apikey', KEY);
+        x.setRequestHeader('Authorization', 'Bearer ' + evToken);
+        x.setRequestHeader('Content-Type', f.type || 'application/octet-stream');
+        x.onreadystatechange = function () {
+          if (x.readyState !== 4) return;
+          if (x.status >= 200 && x.status < 300) {
+            api('POST', '/rest/v1/evidence', {
+              user_id: evUser.id, name: f.name, path: path, hash: hash || null,
+              size_bytes: f.size, note: $('evNote') ? $('evNote').value : null
+            }, function (st) {
+              if (st === 201 || st === 200) { evMsg('ok', ar2 ? 'اتحفظ الدليل بالبصمة.' : 'Evidence saved with its fingerprint.'); evList(); }
+              else evMsg('err', ar2 ? 'اتحفظ الملف بس سجل البصمة فشل.' : 'The file was stored but the fingerprint record failed.');
+            }, evToken);
+          } else {
+            evMsg('err', ar2 ? 'فشل رفع الملف.' : 'The upload failed.');
+          }
+        };
+        x.send(f);
+      });
+    };
+    reader.readAsArrayBuffer(f);
+  }
+
+  function initEvidence() {
+    if (!$('evLogin')) return;
+    var t = null;
+    try { t = localStorage.getItem('seru_seafarer'); } catch (e) {}
+    if (t) {
+      api('GET', '/auth/v1/user', null, function (st, d) {
+        if (st === 200 && d && d.id) { evToken = t; evUser = d; $('evAuth').style.display = 'none'; $('evPanel').style.display = 'block'; evList(); }
+      }, t);
+    }
+    $('evLogin').onclick = evLogin;
+    $('evUpload').onclick = evUpload;
+  }
+
   /* ---------- boot ---------- */
   function boot() {
     var saved = null;
@@ -1226,6 +1325,7 @@
     initTemplates();
     initNews();
     initTools();
+    initEvidence();
     var btn = $('langBtn');
     if (btn) btn.onclick = function () { applyLang(state.lang === 'ar' ? 'en' : 'ar'); };
     var mb = $('menuBtn');
