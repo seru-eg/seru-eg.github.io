@@ -405,7 +405,16 @@
       '<button class="btn btn-dark btn-sm" type="button" id="adCsv">' + esc(T('نزّل البيانات (CSV)', 'Download the data (CSV)')) + '</button>' +
       '<button class="btn btn-dark btn-sm" type="button" id="adZip">' + esc(T('نزّل نسخة كاملة (ZIP)', 'Download a full copy (ZIP)')) + '</button>' +
       '<button class="btn btn-ghost btn-sm" type="button" id="adSeen">' + esc(T('اعتبر اللي وصل مقروء', 'Mark everything as seen')) + '</button>' +
-      '</div><p class="form-msg" id="adMsg"></p></div>' +
+      '</div>' +
+      '<ol class="ad-steps">' +
+      '<li>' + esc(T('اضغط «نزّل نسخة كاملة (ZIP)».', 'Press "Download a full copy (ZIP)".')) + '</li>' +
+      '<li>' + esc(T('استنى لحد ما الرسالة تقول «تم التنزيل». الملف بينزل في مجلد التنزيلات باسم يبدأ بـseru-backup.',
+                      'Wait until the message says it is downloaded. The file lands in your Downloads folder, named seru-backup...')) + '</li>' +
+      '<li>' + esc(T('افتح الملف بأي برنامج فك ضغط. جواه مجلد data فيه ملف CSV لكل جدول بيفتح على Excel بالعربي، ومجلدات فيها الصور والمستندات.',
+                      'Open it with any unzip program. Inside, the data folder has one CSV per table that opens in Excel, plus folders with the images and documents.')) + '</li>' +
+      '<li>' + esc(T('خزّن النسخة على جهازك أو على Drive. النسخة دي ملكك ومش محتاجة أي خدمة مدفوعة.',
+                      'Keep the copy on your device or on Drive. It is yours and needs no paid service.')) + '</li>' +
+      '</ol><p class="form-msg" id="adMsg"></p></div>' +
       '<div class="ad-panel"><h3>' + esc(T('إشعارات الموبايل', 'Phone notifications')) + '</h3><div id="adNotify"><p class="small">' +
       esc(T('بيتم التحميل...', 'Loading...')) + '</p></div></div>' +
       '<div class="ad-panel"><h3>' + esc(T('النسخ الاحتياطية', 'Backups')) + '</h3>' +
