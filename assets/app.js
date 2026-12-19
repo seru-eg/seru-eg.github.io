@@ -731,6 +731,25 @@
     if (!box) return;
     var ar = state.lang === 'ar';
     box.innerHTML = '<p class="loading">' + (ar ? 'بيتم التحميل...' : 'Loading...') + '</p>';
+    if (state.adminStatus === 'requests') {
+      api('GET', '/rest/v1/requests?select=*&order=created_at.desc&limit=100', null, function (st, data) {
+        if (st !== 200 || !data) { box.innerHTML = '<div class="empty">' + (ar ? 'تعذر تحميل الطلبات.' : 'Could not load requests.') + '</div>'; return; }
+        if (!data.length) { box.innerHTML = '<div class="empty">' + (ar ? 'مفيش طلبات.' : 'No requests.') + '</div>'; return; }
+        var h = '';
+        for (var i = 0; i < data.length; i++) {
+          var r = data[i];
+          h += '<div class="req"><div class="req-head"><h3>' + esc(r.name || '—') + '</h3><span class="when">' + esc((r.created_at || '').slice(0, 16).replace('T', ' ')) + '</span></div>';
+          h += '<dl><dt>' + (ar ? 'النوع' : 'Type') + '</dt><dd>' + esc(r.kind) + '</dd><br>';
+          h += '<dt>' + (ar ? 'التواصل' : 'Contact') + '</dt><dd>' + esc(r.phone || '') + '</dd><br>';
+          h += '<dt>' + (ar ? 'التخصص' : 'Specialisation') + '</dt><dd>' + esc(specLabel(r.specialty)) + '</dd><br>';
+          h += '<dt>' + (ar ? 'المحافظة' : 'Governorate') + '</dt><dd>' + esc(govLabel(r.governorate)) + '</dd><br>';
+          h += '<dt>' + (ar ? 'الاستعجال' : 'Urgency') + '</dt><dd>' + esc(r.urgency || '') + '</dd><br>';
+          h += '<dt>' + (ar ? 'الطلب' : 'Request') + '</dt><dd>' + esc(r.body || '') + '</dd></dl></div>';
+        }
+        box.innerHTML = h;
+      }, state.adminToken);
+      return;
+    }
     api('GET', '/rest/v1/lawyers?select=*&order=created_at.desc', null, function (st, data) {
       if (st !== 200 || !data) {
         box.innerHTML = '<div class="empty">' + (ar ? 'انتهت الجلسة. سجّل الدخول تاني.' : 'Session expired. Please sign in again.') + '</div>';
