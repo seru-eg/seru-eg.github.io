@@ -445,6 +445,15 @@
     }
   }
 
+  document.addEventListener('seru:dict', function () {
+    started = false;
+    var h = document.getElementById('adHolder');
+    if (h && h.parentNode) h.parentNode.removeChild(h);
+    var p = document.getElementById('panelBox');
+    if (p) p.removeAttribute('data-ad');
+    tick();
+  });
+
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setInterval(tick, 700); });
   else setInterval(tick, 700);
 })();

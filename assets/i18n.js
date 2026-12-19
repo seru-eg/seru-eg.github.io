@@ -27,6 +27,7 @@
       try { d = JSON.parse(x.responseText) || {}; } catch (e) { d = {}; }
       cache[code] = d;
       window.SERU_I18N.dict = d;
+      try { document.dispatchEvent(new CustomEvent('seru:dict')); } catch (e) {}
       cb(d);
     };
     x.send(null);

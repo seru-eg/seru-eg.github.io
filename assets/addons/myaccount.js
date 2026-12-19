@@ -110,6 +110,10 @@
   }
 
   window.SERU_ACCOUNT = { mount: mount };
-  var auto = document.getElementById('seru-account');
-  if (auto) mount(auto, {});
+  function autoMount() {
+    var auto = document.getElementById('seru-account');
+    if (auto) mount(auto, {});
+  }
+  autoMount();
+  document.addEventListener('seru:dict', function () { autoMount(); });
 })();

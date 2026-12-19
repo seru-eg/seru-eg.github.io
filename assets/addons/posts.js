@@ -144,12 +144,15 @@
   }
 
   window.SERU_POSTS = { mount: mount };
-  var auto = document.getElementById('seru-posts');
+  function autoMount() {
   if (auto) {
-    mount(auto, {
-      lawyerId: auto.getAttribute('data-lawyer') || '',
-      editable: auto.getAttribute('data-editable') === '1',
-      token: (function () { try { return localStorage.getItem('seru_lawyer'); } catch (e) { return null; } })()
-    });
+      mount(auto, {
+        lawyerId: auto.getAttribute('data-lawyer') || '',
+        editable: auto.getAttribute('data-editable') === '1',
+        token: (function () { try { return localStorage.getItem('seru_lawyer'); } catch (e) { return null; } })()
+      });
+    }
   }
+  autoMount();
+  document.addEventListener('seru:dict', function () { autoMount(); });
 })();

@@ -129,6 +129,7 @@
     return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
 
+  document.addEventListener('seru:dict', function () { setTimeout(page, 60); });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', page);
   else page();
 })();

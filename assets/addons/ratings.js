@@ -75,14 +75,17 @@
   }
 
   window.SERU_RATE = { mount: mount };
-  var auto = document.getElementById('seru-rating');
+  function autoMount() {
   if (auto) {
-    mount(auto, {
-      lawyerId: auto.getAttribute('data-lawyer') || '',
-      t: function (ar) {
-        var d = window.SERU_I18N && window.SERU_I18N.dict;
-        return (d && d[ar]) || ar;
-      }
-    });
+      mount(auto, {
+        lawyerId: auto.getAttribute('data-lawyer') || '',
+        t: function (ar) {
+          var d = window.SERU_I18N && window.SERU_I18N.dict;
+          return (d && d[ar]) || ar;
+        }
+      });
+    }
   }
+  autoMount();
+  document.addEventListener('seru:dict', function () { autoMount(); });
 })();
