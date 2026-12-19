@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سرو | لوحة المحامي</title>
+<meta name="description" content="إدارة القضايا والجلسات ومواعيد التقادم والمستندات والمهام لكل محامي.">
+<meta name="theme-color" content="#061422">
+
+<meta property="og:title" content="سرو | لوحة المحامي">
+<meta property="og:description" content="إدارة القضايا والجلسات ومواعيد التقادم والمستندات والمهام لكل محامي.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://seru-eg.github.io/console.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v=20261219193552">
+</head>
+<body class="page-console">
+<a class="skip" href="#main">تخطي إلى المحتوى</a>
+<header class="site-head"><div class="wrap head-in"><a class="brand" href="index.html" aria-label="SERU"><svg class="crest" width="40" height="40" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M32 4 58 13v22c0 14-11 22-26 25C17 57 6 49 6 35V13L32 4z" fill="#0A1E33" stroke="#C8A45C" stroke-width="2"/><path d="M32 10 52 17v18c0 11-9 17-20 20-11-3-20-9-20-20V17L32 10z" fill="none" stroke="#C8A45C" stroke-width="1" opacity=".55"/><path d="M20 34h24l-4 7H24l-4-7z" fill="#C8A45C"/><path d="M32 17v17" stroke="#C8A45C" stroke-width="1.6"/><path d="M24 22h16" stroke="#C8A45C" stroke-width="1.6"/><circle cx="32" cy="17" r="2.2" fill="#C8A45C"/><path d="M17 44h30" stroke="#C8A45C" stroke-width="1.6"/></svg><span class="brand-txt"><b>سرو</b><i>SERU</i></span></a><nav class="main-nav" id="nav"><ul><li><a href="index.html" data-ar="الرئيسية" data-en="Home">الرئيسية</a></li><li><a href="directory.html" data-ar="دليل المحامين" data-en="Directory">دليل المحامين</a></li><li><a href="seafarers.html" data-ar="للبحارة" data-en="For Seafarers">للبحارة</a></li><li><a href="assessment.html" data-ar="تقييم الحالة" data-en="Assessment">تقييم الحالة</a></li><li><a href="route.html" data-ar="مسار القضية" data-en="Case route">مسار القضية</a></li><li><a href="register.html" data-ar="سجّل كمحامي" data-en="For Lawyers">سجّل كمحامي</a></li></ul></nav><div class="head-tools"><button class="lang-btn" id="langBtn" type="button" aria-label="Switch language">EN</button><button class="menu-btn" id="menuBtn" type="button" aria-label="Menu">&#9776;</button></div></div></header>
+<main id="main">
+<section class="sec" style="padding-bottom:16px">
+  <div class="wrap">
+    <p class="eyebrow" data-ar="سكرتير المحامي" data-en="Lawyer's secretary">سكرتير المحامي</p>
+    <h1 data-ar="إدارة القضايا والمواعيد" data-en="Cases and deadlines">إدارة القضايا والمواعيد</h1>
+    <p class="small" data-ar="مساحة خاصة لكل محامي: قضاياه، جلساته، مواعيد التقادم، المستندات، المهام، وسجل الحركة. البحار بيشوف مرحلة قضيته والمستندات الناقصة بس." data-en="A private space for each lawyer: cases, hearings, limitation dates, documents, tasks and activity log. The seafarer sees only the case stage and the missing documents.">مساحة خاصة لكل محامي: قضاياه، جلساته، مواعيد التقادم، المستندات، المهام، وسجل الحركة. البحار بيشوف مرحلة قضيته والمستندات الناقصة بس.</p>
+  </div>
+</section>
+
+<section class="sec" style="padding-top:0">
+  <div class="wrap">
+    <div id="cLogin" class="form-card" style="max-width:460px">
+      <div class="form-msg" id="cLoginMsg"></div>
+      <div class="field">
+        <label for="cEmail" data-ar="البريد الإلكتروني" data-en="Email">البريد الإلكتروني</label>
+        <input type="email" id="cEmail" autocomplete="username">
+      </div>
+      <div class="field">
+        <label for="cPass" data-ar="كلمة السر" data-en="Password">كلمة السر</label>
+        <input type="password" id="cPass" autocomplete="current-password">
+      </div>
+      <button class="btn btn-dark btn-block" type="button" id="cLoginBtn" data-ar="دخول" data-en="Sign in">دخول</button>
+      <p class="small" style="margin-top:12px" data-ar="لو لسه مسجلتش، سجّل ملفك الأول من صفحة تسجيل المحامي — نفس البريد وكلمة السر بيشتغلوا هنا." data-en="If you have not registered yet, register from the lawyer page — the same email and password work here.">لو لسه مسجلتش، سجّل ملفك الأول من صفحة تسجيل المحامي — نفس البريد وكلمة السر بيشتغلوا هنا.</p>
+      <p><a href="register.html" data-ar="صفحة التسجيل" data-en="Registration page">صفحة التسجيل</a></p>
+    </div>
+
+    <div id="cPanel" style="display:none">
+      <div class="admin-bar">
+        <div class="wrap">
+          <span id="cWho" class="small" style="color:#B9C4CF"></span>
+          <button class="btn btn-ghost btn-sm" type="button" id="cLogout" data-ar="خروج" data-en="Sign out">خروج</button>
+        </div>
+      </div>
+      <div id="cSummary" style="margin-top:18px"></div>
+      <div class="row" style="margin-top:6px">
+        <div class="field" style="width:66%">
+          <h2 data-ar="القضايا" data-en="Cases">القضايا</h2>
+        </div>
+        <div class="field" style="width:33%;text-align:left">
+          <button class="btn btn-gold btn-sm" type="button" id="cNewCase" data-ar="+ قضية جديدة" data-en="+ New case">+ قضية جديدة</button>
+        </div>
+      </div>
+      <div id="cNewCaseBox" class="form-card" style="display:none;margin-bottom:20px">
+        <div class="row">
+          <div class="field"><label data-ar="عنوان القضية" data-en="Case title">عنوان القضية</label><input type="text" id="ncTitle"></div>
+          <div class="field"><label data-ar="رقم القضية" data-en="Case number">رقم القضية</label><input type="text" id="ncNo"></div>
+          <div class="field"><label data-ar="النوع" data-en="Type">النوع</label>
+            <select id="ncType">
+              <option value="injury" data-ar="إصابة" data-en="Injury">إصابة</option>
+              <option value="wages" data-ar="أجور" data-en="Wages">أجور</option>
+              <option value="contract" data-ar="عقد/فصل" data-en="Contract/dismissal">عقد/فصل</option>
+              <option value="repat" data-ar="عودة" data-en="Repatriation">عودة</option>
+              <option value="other" data-ar="أخرى" data-en="Other">أخرى</option>
+            </select>
+          </div>
+          <div class="field"><label data-ar="المحكمة / الجهة" data-en="Court / authority">المحكمة / الجهة</label><input type="text" id="ncCourt"></div>
+          <div class="field"><label data-ar="الطرف الآخر" data-en="Other party">الطرف الآخر</label><input type="text" id="ncOther"></div>
+          <div class="field"><label data-ar="تاريخ الواقعة / آخر ميعاد" data-en="Event date / limitation">تاريخ الواقعة / آخر ميعاد</label><input type="date" id="ncLimit"></div>
+          <div class="field"><label data-ar="اسم البحار" data-en="Seafarer name">اسم البحار</label><input type="text" id="ncSeafarer"></div>
+        </div>
+        <button class="btn btn-dark btn-sm" type="button" id="ncSave" data-ar="حفظ القضية" data-en="Save the case">حفظ القضية</button>
+      </div>
+      <div id="cList"></div>
+      <div id="cCase" style="margin-top:26px"></div>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer class="site-foot"><div class="wrap foot-in"><div class="foot-brand"><svg class="crest" width="36" height="36" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M32 4 58 13v22c0 14-11 22-26 25C17 57 6 49 6 35V13L32 4z" fill="#0A1E33" stroke="#C8A45C" stroke-width="2"/><path d="M32 10 52 17v18c0 11-9 17-20 20-11-3-20-9-20-20V17L32 10z" fill="none" stroke="#C8A45C" stroke-width="1" opacity=".55"/><path d="M20 34h24l-4 7H24l-4-7z" fill="#C8A45C"/><path d="M32 17v17" stroke="#C8A45C" stroke-width="1.6"/><path d="M24 22h16" stroke="#C8A45C" stroke-width="1.6"/><circle cx="32" cy="17" r="2.2" fill="#C8A45C"/><path d="M17 44h30" stroke="#C8A45C" stroke-width="1.6"/></svg><div><b>سرو</b><span>SERU</span></div></div><div class="foot-col"><h4 data-ar="أقسام الموقع" data-en="Sections">أقسام الموقع</h4><ul><li><a href="directory.html" data-ar="دليل المحامين" data-en="Directory">دليل المحامين</a></li><li><a href="seafarers.html" data-ar="للبحارة" data-en="For Seafarers">للبحارة</a></li><li><a href="assessment.html" data-ar="تقييم الحالة" data-en="Assessment">تقييم الحالة</a></li><li><a href="register.html" data-ar="سجّل كمحامي" data-en="For Lawyers">سجّل كمحامي</a></li><li><a href="terms.html" data-ar="شروط الاستخدام" data-en="Terms">شروط الاستخدام</a></li><li><a href="privacy.html" data-ar="سياسة الخصوصية" data-en="Privacy">سياسة الخصوصية</a></li></ul></div><div class="foot-col"><h4 data-ar="تنبيه" data-en="Notice">تنبيه</h4><p class="foot-note" data-ar="«سرو» دليل محامين وأدوات، مش مكتب محاماة ومش وسيط، والأتعاب والاتفاق بينك وبين المحامي." data-en="SERU is a directory and a set of tools. It is not a law firm and not an intermediary. Fees and terms are agreed directly between you and the lawyer.">«سرو» دليل محامين وأدوات، مش مكتب محاماة ومش وسيط، والأتعاب والاتفاق بينك وبين المحامي.</p></div></div><div class="foot-bottom"><div class="wrap"><p class="foot-legal" data-ar="«سرو» دليل محامين وأدوات، مش مكتب محاماة ومش وسيط، والأتعاب والاتفاق بينك وبين المحامي." data-en="SERU is a directory and a set of tools. It is not a law firm and not an intermediary. Fees and terms are agreed directly between you and the lawyer.">«سرو» دليل محامين وأدوات، مش مكتب محاماة ومش وسيط، والأتعاب والاتفاق بينك وبين المحامي.</p><p class="foot-copy">© 2026 SERU</p></div></div></footer>
+<script src="assets/config.js?v=20261219193552"></script>
+<script src="assets/app.js?v=20261219193552"></script>
+<script src="assets/console.js?v=20261219193552"></script>
+</body>
+</html>

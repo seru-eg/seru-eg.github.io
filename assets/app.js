@@ -1,0 +1,978 @@
+/* FANAR — maritime legal directory. ES5 only, no dependencies. */
+(function () {
+  'use strict';
+
+  var CFG = window.FANAR_CONFIG || {};
+  var SB = CFG.supabaseUrl || '';
+  var KEY = CFG.supabaseKey || '';
+  var configured = SB.indexOf('http') === 0 && KEY.length > 20;
+
+  var SPECS = [
+    { k: 'contracts', ar: 'العقود', en: 'Contracts' },
+    { k: 'labor', ar: 'قانون العمل', en: 'Labour law' },
+    { k: 'family', ar: 'الأحوال الشخصية والأسرة', en: 'Family law' },
+    { k: 'criminal', ar: 'جنائي', en: 'Criminal' },
+    { k: 'property', ar: 'عقاري', en: 'Property and real estate' },
+    { k: 'commercial', ar: 'تجاري وشركات', en: 'Commercial and corporate' },
+    { k: 'admin', ar: 'إداري', en: 'Administrative' },
+    { k: 'tax', ar: 'ضرائب', en: 'Tax' },
+    { k: 'maritime', ar: 'القانون البحري', en: 'Maritime law' },
+    { k: 'compensation', ar: 'التعويضات', en: 'Compensation' },
+    { k: 'general', ar: 'ممارسة عامة', en: 'General practice' }
+  ];
+
+
+  var GOVS = [
+    ['cairo', 'القاهرة', 'Cairo'], ['giza', 'الجيزة', 'Giza'], ['alexandria', 'الإسكندرية', 'Alexandria'],
+    ['qalyubia', 'القليوبية', 'Qalyubia'], ['sharqia', 'الشرقية', 'Sharqia'], ['dakahlia', 'الدقهلية', 'Dakahlia'],
+    ['gharbia', 'الغربية', 'Gharbia'], ['monufia', 'المنوفية', 'Monufia'], ['beheira', 'البحيرة', 'Beheira'],
+    ['kafrelsheikh', 'كفر الشيخ', 'Kafr El Sheikh'], ['damietta', 'دمياط', 'Damietta'], ['portsaid', 'بورسعيد', 'Port Said'],
+    ['ismailia', 'الإسماعيلية', 'Ismailia'], ['suez', 'السويس', 'Suez'], ['northsinai', 'شمال سيناء', 'North Sinai'],
+    ['southsinai', 'جنوب سيناء', 'South Sinai'], ['benisuef', 'بني سويف', 'Beni Suef'], ['fayoum', 'الفيوم', 'Fayoum'],
+    ['minya', 'المنيا', 'Minya'], ['asyut', 'أسيوط', 'Asyut'], ['sohag', 'سوهاج', 'Sohag'],
+    ['qena', 'قنا', 'Qena'], ['luxor', 'الأقصر', 'Luxor'], ['aswan', 'أسوان', 'Aswan'],
+    ['redsea', 'البحر الأحمر', 'Red Sea'], ['newvalley', 'الوادي الجديد', 'New Valley'], ['matrouh', 'مطروح', 'Matrouh']
+  ];
+
+  var LANGS = [['ar', 'العربية', 'Arabic'], ['en', 'الإنجليزية', 'English'], ['fr', 'الفرنسية', 'French'],
+    ['el', 'اليونانية', 'Greek'], ['it', 'الإيطالية', 'Italian'], ['es', 'الإسبانية', 'Spanish'],
+    ['de', 'الألمانية', 'German'], ['tr', 'التركية', 'Turkish']];
+
+  var COUNTRIES = [['EG', 'مصر', 'Egypt'], ['SA', 'السعودية', 'Saudi Arabia'], ['AE', 'الإمارات', 'UAE'],
+    ['QA', 'قطر', 'Qatar'], ['KW', 'الكويت', 'Kuwait'], ['OM', 'عُمان', 'Oman'], ['BH', 'البحرين', 'Bahrain'],
+    ['JO', 'الأردن', 'Jordan'], ['LB', 'لبنان', 'Lebanon'], ['GR', 'اليونان', 'Greece'], ['CY', 'قبرص', 'Cyprus'],
+    ['TR', 'تركيا', 'Turkey'], ['MT', 'مالطا', 'Malta'], ['IT', 'إيطاليا', 'Italy'], ['GB', 'بريطانيا', 'United Kingdom'],
+    ['PA', 'بنما', 'Panama'], ['LR', 'ليبيريا', 'Liberia'], ['MH', 'جزر مارشال', 'Marshall Islands'],
+    ['SG', 'سنغافورة', 'Singapore'], ['IN', 'الهند', 'India'], ['PH', 'الفلبين', 'Philippines'], ['Other', 'أخرى', 'Other']];
+
+  var FLAGS = [['PA', 'بنما', 'Panama'], ['LR', 'ليبيريا', 'Liberia'], ['MH', 'جزر مارشال', 'Marshall Islands'],
+    ['MT', 'مالطا', 'Malta'], ['SG', 'سنغافورة', 'Singapore'], ['CY', 'قبرص', 'Cyprus'], ['GR', 'اليونان', 'Greece'],
+    ['TR', 'تركيا', 'Turkey'], ['AE', 'الإمارات', 'UAE'], ['EG', 'مصر', 'Egypt'], ['BS', 'الباهاما', 'Bahamas'],
+    ['HK', 'هونج كونج', 'Hong Kong'], ['IT', 'إيطاليا', 'Italy'], ['DE', 'ألمانيا', 'Germany'], ['NL', 'هولندا', 'Netherlands'],
+    ['IN', 'الهند', 'India'], ['ID', 'إندونيسيا', 'Indonesia'], ['TZ', 'تنزانيا', 'Tanzania'], ['SA', 'السعودية', 'Saudi Arabia']];
+
+  var PORTS = [['alexandria', 'الإسكندرية', 'Alexandria', 'EG'], ['portsaid', 'بورسعيد', 'Port Said', 'EG'],
+    ['suez', 'السويس', 'Suez', 'EG'], ['damietta', 'دمياط', 'Damietta', 'EG'], ['safaga', 'سفاجا', 'Safaga', 'EG'],
+    ['jeddah', 'جدة', 'Jeddah', 'SA'], ['dammam', 'الدمام', 'Dammam', 'SA'], ['jebelali', 'جبل علي', 'Jebel Ali', 'AE'],
+    ['sharjah', 'الشارقة', 'Sharjah', 'AE'], ['piraeus', 'بيرايوس', 'Piraeus', 'GR'], ['limassol', 'ليماسول', 'Limassol', 'CY'],
+    ['istanbul', 'إسطنبول', 'Istanbul', 'TR'], ['valletta', 'فاليتا', 'Valletta', 'MT'], ['genoa', 'جنوى', 'Genoa', 'IT'],
+    ['rotterdam', 'روتردام', 'Rotterdam', 'NL'], ['hamburg', 'هامبورج', 'Hamburg', 'DE'], ['singapore', 'سنغافورة', 'Singapore', 'SG'],
+    ['beirut', 'بيروت', 'Beirut', 'LB'], ['aqaba', 'العقبة', 'Aqaba', 'JO'], ['other', 'ميناء آخر', 'Other port', '']];
+
+  var ASSESS = {
+    injury: {
+      ar: {
+        title: 'إصابة أثناء العمل على السفينة',
+        docs: ['تقرير طبي معتمد يوضح الإصابة ونسبة العجز إن وجدت', 'تقرير الحادث المحرر على السفينة', 'عقد العمل وكتاب البحار', 'إثبات الأجر (كشف المرتبات أو الحوالات)', 'بيانات الشهود وأرقامهم', 'صورة جواز السفر'],
+        duration: 'من 3 لـ 12 شهر حسب جهة التعويض',
+        authority: 'مكتب العمل المختص، التأمينات الاجتماعية، شركة التأمين',
+        first: 'اعمل تقرير طبي معتمد في أقرب وقت، وصوّر تقرير الحادث قبل ما تسيب السفينة.'
+      },
+      en: {
+        title: 'Injury during work on board',
+        docs: ['A certified medical report stating the injury and any disability percentage', 'The accident report written on board', 'The employment contract and the seaman\u2019s book', 'Proof of wage (wage slips or transfers)', 'Witness names and numbers', 'A copy of your passport'],
+        duration: '3 to 12 months, depending on the compensation route',
+        authority: 'The competent labour office, social insurance, the insurance company',
+        first: 'Get a certified medical report as early as you can, and photograph the accident report before you leave the vessel.'
+      }
+    },
+    compensation: {
+      ar: {
+        title: 'مطالبة بتعويض',
+        docs: ['تقرير طبي أو تقرير خبير يحدد الضرر', 'المستندات اللي تثبت واقعة الضرر', 'إثبات العلاقة بالشركة (عقد أو كتاب البحار)', 'مراسلات المطالبة السابقة', 'أي إيصالات مصاريف مرتبطة بالضرر'],
+        duration: 'من 6 لـ 18 شهر حسب الطريق (تأمين أو محكمة)',
+        authority: 'شركة التأمين أو المحكمة المختصة',
+        first: 'ابعت مطالبة مكتوبة للشركة أو التأمين، واحتفظ بنسخة وتاريخ الإرسال.'
+      },
+      en: {
+        title: 'A compensation claim',
+        docs: ['A medical or expert report setting out the harm', 'Documents proving the harmful event', 'Proof of your relationship with the company (contract or seaman\u2019s book)', 'Earlier claim correspondence', 'Any receipts for costs linked to the harm'],
+        duration: '6 to 18 months, depending on the route (insurance or court)',
+        authority: 'The insurance company or the competent court',
+        first: 'Send a written claim to the company or the insurer and keep a copy with the date you sent it.'
+      }
+    },
+    wages: {
+      ar: {
+        title: 'أجور ومستحقات متأخرة',
+        docs: ['عقد العمل', 'كشف المرتبات أو إثبات التحويلات', 'كشف حساب بنكي إن وجد', 'مراسلات المطالبة بالأجور', 'شهادة بمدة الخدمة من الشركة أو الوكيل'],
+        duration: 'من 2 لـ 8 شهور',
+        authority: 'مكتب العمل المختص أو المحكمة العمالية',
+        first: 'اجمع إثبات المدة والأجر، وابعت مطالبة مكتوبة قبل أي خطوة تانية.'
+      },
+      en: {
+        title: 'Unpaid wages and dues',
+        docs: ['The employment contract', 'Wage slips or proof of transfers', 'A bank statement if you have one', 'Correspondence claiming the wages', 'A service certificate from the company or the agent'],
+        duration: '2 to 8 months',
+        authority: 'The competent labour office or the labour court',
+        first: 'Collect proof of your service period and wage, then send a written claim before anything else.'
+      }
+    },
+    contract: {
+      ar: {
+        title: 'نزاع عقد أو فصل',
+        docs: ['عقد العمل وكل الملاحق', 'الإخطار أو خطاب الإنهاء', 'إثبات الأجر والمستحقات', 'مراسلات مع الشركة', 'شهادة مدة الخدمة'],
+        duration: 'من 3 لـ 12 شهر',
+        authority: 'مكتب العمل المختص أو المحكمة العمالية',
+        first: 'صوّر العقد والإخطار، وحدد تاريخ الإنهاء بدقة قبل أي إجراء.'
+      },
+      en: {
+        title: 'Contract dispute or dismissal',
+        docs: ['The employment contract and all annexes', 'The notice or termination letter', 'Proof of wage and entitlements', 'Correspondence with the company', 'A service certificate'],
+        duration: '3 to 12 months',
+        authority: 'The competent labour office or the labour court',
+        first: 'Photograph the contract and the notice, and pin down the exact termination date before anything else.'
+      }
+    },
+    repat: {
+      ar: {
+        title: 'عودة من السفينة (ترحيل)',
+        docs: ['عقد العمل وتاريخ انتهائه', 'جواز السفر وكتاب البحار', 'إثبات وجودك في الميناء الحالي', 'مراسلات مع الشركة أو الوكيل', 'بيانات السفينة والميناء'],
+        duration: 'من أسابيع لشهور حسب البلد',
+        authority: 'الشركة أو مالك السفينة، الوكيل، والقنصلية المصرية',
+        first: 'تواصل مع القنصلية المصرية وسجّل حالتك، وابعت مطالبة كتابية للشركة.'
+      },
+      en: {
+        title: 'Repatriation from the vessel',
+        docs: ['The employment contract and its end date', 'Passport and seaman\u2019s book', 'Proof that you are at the current port', 'Correspondence with the company or agent', 'Vessel and port details'],
+        duration: 'Weeks to months, depending on the country',
+        authority: 'The company or shipowner, the agent, and the Egyptian consulate',
+        first: 'Contact the Egyptian consulate and register your situation, then send a written demand to the company.'
+      }
+    }
+  };
+
+  var state = { lang: 'ar', lawyers: null, adminToken: null, adminStatus: 'pending', assess: null };
+
+  /* ---------- helpers ---------- */
+  function $(id) { return document.getElementById(id); }
+
+  function esc(s) {
+    if (s === null || s === undefined) return '';
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function api(method, path, body, cb, token) {
+    var x = new XMLHttpRequest();
+    x.open(method, SB + path, true);
+    x.setRequestHeader('apikey', KEY);
+    x.setRequestHeader('Authorization', 'Bearer ' + (token || KEY));
+    if (body !== null && body !== undefined) x.setRequestHeader('Content-Type', 'application/json');
+    x.onreadystatechange = function () {
+      if (x.readyState !== 4) return;
+      var data = null;
+      try { data = x.responseText ? JSON.parse(x.responseText) : null; } catch (e) { data = null; }
+      cb(x.status, data, x.responseText);
+    };
+    x.send(body === null || body === undefined ? null : JSON.stringify(body));
+  }
+
+  function photoUrl(path) {
+    if (!path) return '';
+    return SB + '/storage/v1/object/public/lawyer-photos/' + path;
+  }
+
+  function specList(arr) {
+    if (!arr || !arr.length) return '';
+    var out = [];
+    for (var i = 0; i < arr.length; i++) out.push(specLabel(arr[i]));
+    return out.join(' · ');
+  }
+
+  function hasVal(arr, v) {
+    if (!arr) return false;
+    for (var i = 0; i < arr.length; i++) if (arr[i] === v) return true;
+    return false;
+  }
+
+  function specLabel(k) {
+    if (k === 'naval') k = 'maritime';
+    if (k === 'personal') k = 'family';
+    for (var i = 0; i < SPECS.length; i++) if (SPECS[i].k === k) return state.lang === 'ar' ? SPECS[i].ar : SPECS[i].en;
+    return k || '';
+  }
+
+  function govLabel(k) {
+    for (var i = 0; i < GOVS.length; i++) if (GOVS[i][0] === k) return state.lang === 'ar' ? GOVS[i][1] : GOVS[i][2];
+    return k || '';
+  }
+
+  function fillSelects() {
+    var i;
+    var spec = $('spec');
+    if (spec) {
+      spec.innerHTML = '<option value="">' + (state.lang === 'ar' ? 'كل التخصصات' : 'All specialisations') + '</option>';
+      for (i = 0; i < SPECS.length; i++) {
+        spec.innerHTML += '<option value="' + SPECS[i].k + '">' + esc(state.lang === 'ar' ? SPECS[i].ar : SPECS[i].en) + '</option>';
+      }
+    }
+    var gov = $('gov');
+    if (gov) {
+      gov.innerHTML = '<option value="">' + (state.lang === 'ar' ? 'كل المحافظات' : 'All governorates') + '</option>';
+      for (i = 0; i < GOVS.length; i++) {
+        gov.innerHTML += '<option value="' + GOVS[i][0] + '">' + esc(state.lang === 'ar' ? GOVS[i][1] : GOVS[i][2]) + '</option>';
+      }
+    }
+    var rs = $('specialty');
+    if (rs) {
+      rs.innerHTML = '<option value="">' + (state.lang === 'ar' ? 'اختر التخصص' : 'Choose a specialisation') + '</option>';
+      for (i = 0; i < SPECS.length; i++) {
+        rs.innerHTML += '<option value="' + SPECS[i].k + '">' + esc(state.lang === 'ar' ? SPECS[i].ar : SPECS[i].en) + '</option>';
+      }
+    }
+    var ct = $('country');
+    if (ct) {
+      ct.innerHTML = '';
+      for (i = 0; i < COUNTRIES.length; i++) {
+        ct.innerHTML += '<option value="' + COUNTRIES[i][0] + '">' + esc(state.lang === 'ar' ? COUNTRIES[i][1] : COUNTRIES[i][2]) + '</option>';
+      }
+    }
+    var sc = $('specChecks');
+    if (sc && !sc.innerHTML) {
+      var h = '';
+      for (i = 0; i < SPECS.length; i++) {
+        h += '<label class="chk"><input type="checkbox" name="spec" value="' + SPECS[i].k + '"> ' + esc(state.lang === 'ar' ? SPECS[i].ar : SPECS[i].en) + '</label>';
+      }
+      sc.innerHTML = h;
+    }
+    var lc = $('langChecks');
+    if (lc && !lc.innerHTML) {
+      var lh = '';
+      for (i = 0; i < LANGS.length; i++) {
+        lh += '<label class="chk"><input type="checkbox" name="lang" value="' + LANGS[i][0] + '"> ' + esc(state.lang === 'ar' ? LANGS[i][1] : LANGS[i][2]) + '</label>';
+      }
+      lc.innerHTML = lh;
+    }
+    var fl = $('flag');
+    if (fl) {
+      fl.innerHTML = '';
+      for (i = 0; i < FLAGS.length; i++) {
+        fl.innerHTML += '<option value="' + FLAGS[i][0] + '">' + esc(state.lang === 'ar' ? FLAGS[i][1] : FLAGS[i][2]) + '</option>';
+      }
+    }
+    var pt = $('port');
+    if (pt) {
+      pt.innerHTML = '';
+      for (i = 0; i < PORTS.length; i++) {
+        pt.innerHTML += '<option value="' + PORTS[i][0] + '" data-c="' + PORTS[i][3] + '">' + esc(state.lang === 'ar' ? PORTS[i][1] : PORTS[i][2]) + '</option>';
+      }
+    }
+    var oc = $('ownerCountry');
+    if (oc) {
+      oc.innerHTML = '';
+      for (i = 0; i < COUNTRIES.length; i++) {
+        oc.innerHTML += '<option value="' + COUNTRIES[i][0] + '">' + esc(state.lang === 'ar' ? COUNTRIES[i][1] : COUNTRIES[i][2]) + '</option>';
+      }
+    }
+    var rg = $('governorate');
+    if (rg) {
+      rg.innerHTML = '<option value="">' + (state.lang === 'ar' ? 'اختر المحافظة' : 'Choose a governorate') + '</option>';
+      for (i = 0; i < GOVS.length; i++) {
+        rg.innerHTML += '<option value="' + GOVS[i][0] + '">' + esc(state.lang === 'ar' ? GOVS[i][1] : GOVS[i][2]) + '</option>';
+      }
+    }
+  }
+
+  /* ---------- language ---------- */
+  function applyLang(lang) {
+    state.lang = lang;
+    var html = document.documentElement;
+    html.setAttribute('lang', lang);
+    html.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+    var nodes = document.querySelectorAll('[data-en]');
+    for (var i = 0; i < nodes.length; i++) {
+      var n = nodes[i];
+      if (!n.getAttribute('data-ar')) n.setAttribute('data-ar', n.innerHTML);
+      n.innerHTML = n.getAttribute(lang === 'ar' ? 'data-ar' : 'data-en');
+    }
+    var phs = document.querySelectorAll('[data-ph-en]');
+    for (var j = 0; j < phs.length; j++) {
+      phs[j].setAttribute('placeholder', phs[j].getAttribute(lang === 'ar' ? 'data-ph-ar' : 'data-ph-en') || '');
+    }
+    var btn = $('langBtn');
+    if (btn) btn.innerHTML = lang === 'ar' ? 'EN' : 'ع';
+    try { localStorage.setItem('fanar_lang', lang); } catch (e) {}
+    fillSelects();
+    if (state.lawyers) renderList();
+    if (state.profile) renderProfile(state.profile);
+    if (state.adminToken) loadAdmin();
+    if (state.assess) renderAssess(state.assess);
+  }
+
+  /* ---------- directory ---------- */
+  function lawyerCard(l) {
+    var ar = state.lang === 'ar';
+    var href = 'lawyer.html?id=' + encodeURIComponent(l.id);
+    return '<div class="lawyer-card">' +
+      (l.photo_path ? '<img class="lc-photo" src="' + esc(photoUrl(l.photo_path)) + '" alt="">' : '') +
+      '<h3><a href="' + href + '">' + esc(l.full_name) + '</a></h3>' +
+      '<p class="spec">' + esc(specList(l.specialties)) + (l.bar_year ? ' · ' + (ar ? 'قيد ' : 'Bar ') + esc(l.bar_year) : '') + '</p>' +
+      '<p class="meta"><span>' + esc(l.office_name || '') + '</span><span>' + esc(govLabel(l.governorate)) + '</span></p>' +
+      '<a class="btn btn-ghost btn-sm" href="' + href + '">' + (ar ? 'الملف المهني' : 'View profile') + '</a>' +
+      '</div>';
+  }
+
+  function renderList() {
+    var box = $('list');
+    if (!box) return;
+    var ar = state.lang === 'ar';
+    var q = ($('q') && $('q').value || '').toLowerCase();
+    var sp = $('spec') ? $('spec').value : '';
+    var gv = $('gov') ? $('gov').value : '';
+    var out = [], i, l;
+    var src = state.lawyers || [];
+    for (i = 0; i < src.length; i++) {
+      l = src[i];
+      if (sp && !hasVal(l.specialties, sp)) continue;
+      if (gv && l.governorate !== gv) continue;
+      if (q) {
+        var hay = ((l.full_name || '') + ' ' + (l.office_name || '') + ' ' + (l.bio || '')).toLowerCase();
+        if (hay.indexOf(q) === -1) continue;
+      }
+      out.push(l);
+    }
+    if (!out.length) {
+      box.innerHTML = '<div class="empty">' + (ar ? 'مفيش محامين منشورين مطابقين للبحث لسه. جرّب تغيّر التخصص أو المحافظة.' : 'No published lawyers match this search yet. Try a different specialisation or governorate.') + '</div>';
+    } else {
+      var html = '';
+      for (i = 0; i < out.length; i++) html += lawyerCard(out[i]);
+      box.innerHTML = html;
+    }
+    var c = $('count');
+    if (c) c.innerHTML = ar ? ('عدد النتائج: ' + out.length) : ('Results: ' + out.length);
+  }
+
+  function initDirectory() {
+    var box = $('list');
+    if (!box) return;
+    if (!configured) {
+      box.innerHTML = '<div class="empty">' + (state.lang === 'ar' ? 'الدليل مش متوصل بقاعدة البيانات لسه.' : 'The directory is not connected to the database yet.') + '</div>';
+      return;
+    }
+    api('GET', '/rest/v1/lawyers_public?select=id,full_name,specialties,governorate,country,city,office_name,bar_year,bio,photo_path&order=full_name.asc', null, function (st, data) {
+      if (st === 200 && data) {
+        state.lawyers = data;
+        renderList();
+      } else {
+        box.innerHTML = '<div class="empty">' + (state.lang === 'ar' ? 'تعذر تحميل الدليل دلوقتي. جرّب تحديث الصفحة.' : 'Could not load the directory right now. Please refresh.') + '</div>';
+      }
+    });
+    var q = $('q'), sp = $('spec'), gv = $('gov');
+    if (q) q.onkeyup = renderList;
+    if (sp) sp.onchange = renderList;
+    if (gv) gv.onchange = renderList;
+  }
+
+  /* ---------- profile ---------- */
+  function renderProfile(l) {
+    var box = $('profile');
+    if (!box) return;
+    var ar = state.lang === 'ar';
+    var phone = (l.phone || '').replace(/\s+/g, '');
+    var wa = (l.whatsapp || l.phone || '').replace(/\s+/g, '').replace(/^\+/, '');
+    var html = '<div class="profile">';
+    html += '<div class="profile-main">';
+    html += '<div class="panel">';
+    if (l.photo_path) html += '<img class="pf-photo" src="' + esc(photoUrl(l.photo_path)) + '" alt="' + esc(l.full_name) + '">';
+    html += '<span class="badge badge-gold">' + esc(specList(l.specialties)) + '</span>';
+    if (hasVal(l.specialties, 'maritime') || hasVal(l.specialties, 'naval')) html += ' <span class="badge">' + (ar ? 'بيشتغل في القضايا البحرية' : 'Handles maritime cases') + '</span>';
+    html += '<h1 style="margin:10px 0 4px">' + esc(l.full_name) + '</h1>';
+    html += '<p class="small" style="margin:0 0 16px">' + esc(l.office_name || '') + (l.governorate ? ' — ' + esc(govLabel(l.governorate)) : '') + '</p>';
+    if (l.bio) html += '<p>' + esc(l.bio) + '</p>';
+    if (l.expertise) {
+      html += '<h2>' + (ar ? 'مجالات الخبرة' : 'Areas of expertise') + '</h2><p>' + esc(l.expertise) + '</p>';
+    }
+    if (l.certificates) {
+      html += '<h2>' + (ar ? 'شهادات مهنية' : 'Professional certificates') + '</h2><p>' + esc(l.certificates) + '</p>';
+    }
+    if (l.office_photos && l.office_photos.length) {
+      html += '<h2>' + (ar ? 'صور المكتب' : 'Office photos') + '</h2><div class="office-gallery">';
+      for (var p = 0; p < l.office_photos.length; p++) {
+        html += '<img src="' + esc(photoUrl(l.office_photos[p])) + '" alt="">';
+      }
+      html += '</div>';
+    }
+    html += '</div>';
+    html += '</div>';
+    html += '<div class="profile-side">';
+    html += '<div class="panel"><h2>' + (ar ? 'البيانات المهنية' : 'Professional details') + '</h2><ul class="kv">';
+    html += '<li><b>' + (ar ? 'رقم القيد' : 'Bar number') + '</b> ' + esc(l.bar_number || '—') + '</li>';
+    if (l.bar_year) html += '<li><b>' + (ar ? 'سنة القيد' : 'Year') + '</b> ' + esc(l.bar_year) + '</li>';
+    html += '<li><b>' + (ar ? 'التخصصات' : 'Specialisations') + '</b> ' + esc(specList(l.specialties)) + '</li>';
+    if (l.languages && l.languages.length) html += '<li><b>' + (ar ? 'اللغات' : 'Languages') + '</b> ' + esc(l.languages.join(' · ')) + '</li>';
+    if (l.years_experience) html += '<li><b>' + (ar ? 'سنوات الخبرة' : 'Experience') + '</b> ' + esc(l.years_experience) + (ar ? ' سنة' : ' years') + '</li>';
+    html += '<li><b>' + (ar ? 'المحافظة' : 'Governorate') + '</b> ' + esc(govLabel(l.governorate)) + '</li>';
+    if (l.office_name) html += '<li><b>' + (ar ? 'المكتب' : 'Office') + '</b> ' + esc(l.office_name) + '</li>';
+    if (l.address) html += '<li><b>' + (ar ? 'العنوان' : 'Address') + '</b> ' + esc(l.address) + '</li>';
+    html += '</ul>';
+    if (l.map_link) html += '<p style="margin:14px 0 0"><a class="btn btn-ghost btn-block" href="' + esc(l.map_link) + '" target="_blank" rel="nofollow">' + (ar ? 'الموقع على الخريطة' : 'Location on the map') + '</a></p>';
+    html += '</div>';
+    html += '<div class="panel"><h2>' + (ar ? 'التواصل' : 'Contact') + '</h2>';
+    if (phone) html += '<p><a class="btn btn-dark btn-block" href="tel:' + esc(phone) + '">' + (ar ? 'اتصال' : 'Call') + ' ' + esc(l.phone) + '</a></p>';
+    if (wa) html += '<p><a class="btn btn-ghost btn-block" href="https://wa.me/' + esc(wa) + '" rel="nofollow">' + (ar ? 'واتساب' : 'WhatsApp') + '</a></p>';
+    if (l.email) html += '<p><a class="btn btn-ghost btn-block" href="mailto:' + esc(l.email) + '">' + esc(l.email) + '</a></p>';
+    html += '<p class="small" style="margin-top:14px">' + (ar ? 'الأتعاب والاتفاق بينك وبين المحامي مباشرة.' : 'Fees and terms are agreed directly between you and the lawyer.') + '</p>';
+    html += '</div></div></div>';
+    box.innerHTML = html;
+  }
+
+  function initProfile() {
+    var box = $('profile');
+    if (!box) return;
+    var m = /[?&]id=([^&]+)/.exec(window.location.search);
+    if (!m) { box.innerHTML = '<div class="empty">' + (state.lang === 'ar' ? 'الملف غير موجود.' : 'Profile not found.') + '</div>'; return; }
+    var id = decodeURIComponent(m[1]);
+    api('GET', '/rest/v1/lawyers_public?select=*&id=eq.' + encodeURIComponent(id), null, function (st, data) {
+      if (st === 200 && data && data.length) {
+        state.profile = data[0];
+        renderProfile(data[0]);
+      } else {
+        box.innerHTML = '<div class="empty">' + (state.lang === 'ar' ? 'الملف غير موجود أو مش منشور.' : 'This profile does not exist or is not published.') + '</div>';
+      }
+    });
+  }
+
+  /* ---------- registration ---------- */
+  function msg(box, kind, text) {
+    if (!box) return;
+    box.className = 'form-msg ' + kind;
+    box.innerHTML = text;
+  }
+
+  function compressImage(file, maxW, cb) {
+    var isImg = /^image\//.test(file.type || '');
+    var cv = document.createElement('canvas');
+    if (!isImg || !window.FileReader || !cv.getContext || /pdf/.test(file.type || '')) { cb(file); return; }
+    var reader = new FileReader();
+    reader.onload = function (e) {
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var scale = Math.min(1, maxW / img.width);
+          cv.width = Math.round(img.width * scale);
+          cv.height = Math.round(img.height * scale);
+          cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+          if (cv.toBlob) {
+            cv.toBlob(function (b) { cb(b || file); }, 'image/jpeg', 0.82);
+          } else { cb(file); }
+        } catch (err) { cb(file); }
+      };
+      img.onerror = function () { cb(file); };
+      img.src = e.target.result;
+    };
+    reader.onerror = function () { cb(file); };
+    reader.readAsDataURL(file);
+  }
+
+  function uploadFile(file, bucket, folder, cb) {
+    var ext = (file.name || 'x.jpg').split('.').pop().toLowerCase();
+    if (!/^(jpg|jpeg|png|pdf|webp)$/.test(ext)) ext = 'jpg';
+    var path = folder + '/' + (new Date().getTime()) + '-' + Math.floor(Math.random() * 1e6) + '.' + ext;
+    var x = new XMLHttpRequest();
+    x.open('POST', SB + '/storage/v1/object/' + bucket + '/' + path, true);
+    x.setRequestHeader('apikey', KEY);
+    x.setRequestHeader('Authorization', 'Bearer ' + KEY);
+    x.setRequestHeader('Content-Type', file.type || 'application/octet-stream');
+    x.setRequestHeader('x-upsert', 'false');
+    x.onreadystatechange = function () {
+      if (x.readyState !== 4) return;
+      if (x.status >= 200 && x.status < 300) cb(null, path);
+      else cb(new Error('upload ' + x.status));
+    };
+    x.send(file);
+  }
+
+  function checkedValues(name) {
+    var out = [];
+    var els = document.getElementsByName(name);
+    for (var i = 0; i < els.length; i++) if (els[i].checked) out.push(els[i].value);
+    return out;
+  }
+
+  function initRegister() {
+    var form = $('regForm');
+    if (!form) return;
+    form.onsubmit = function (ev) {
+      if (ev && ev.preventDefault) ev.preventDefault();
+      return doRegister();
+    };
+  }
+
+  function doRegister() {
+    var ar = state.lang === 'ar';
+    var box = $('regMsg');
+    var v = function (id) { var e = $(id); return e ? (e.value || '').replace(/^\s+|\s+$/g, '') : ''; };
+    var need = [['full_name', ar ? 'الاسم الكامل' : 'Full name'], ['bar_number', ar ? 'رقم القيد' : 'Bar number'],
+      ['bar_expiry', ar ? 'تاريخ انتهاء العضوية' : 'Membership expiry'], ['specialty', ar ? 'التخصص' : 'Specialisation'],
+      ['governorate', ar ? 'المحافظة' : 'Governorate'], ['office_name', ar ? 'اسم المكتب' : 'Office name'],
+      ['phone', ar ? 'رقم الموبايل' : 'Mobile number'], ['bio', ar ? 'النبذة' : 'Biography']];
+    for (var i = 0; i < need.length; i++) {
+      if (!v(need[i][0])) { msg(box, 'err', (ar ? 'محتاج تدخل: ' : 'Please fill in: ') + need[i][1]); return false; }
+    }
+    var expiry = v('bar_expiry');
+    if (expiry) {
+      var today = new Date();
+      var t = today.getFullYear() + '-' + ('0' + (today.getMonth() + 1)).slice(-2) + '-' + ('0' + today.getDate()).slice(-2);
+      if (expiry < t) { msg(box, 'err', ar ? 'تاريخ انتهاء العضوية في الماضي — لازم تكون العضوية سارية.' : 'The membership expiry date is in the past — the membership must be valid.'); return false; }
+    }
+    if (!$('pledge') || !$('pledge').checked) {
+      msg(box, 'err', ar ? 'لازم توافق على الإقرار قبل الإرسال.' : 'You must accept the declaration before submitting.');
+      return false;
+    }
+    if (!configured) { msg(box, 'err', ar ? 'التسجيل مش متوصل بقاعدة البيانات لسه.' : 'Registration is not connected to the database yet.'); return false; }
+
+    var btn = $('regSubmit');
+    if (btn) { btn.disabled = true; btn.innerHTML = ar ? 'بيتم الإرسال...' : 'Submitting...'; }
+    msg(box, 'info', ar ? 'بيتم رفع المستندات وإرسال الملف...' : 'Uploading documents and submitting...');
+
+    var barCard = $('bar_card') && $('bar_card').files ? $('bar_card').files[0] : null;
+    var taxCard = $('tax_card') && $('tax_card').files ? $('tax_card').files[0] : null;
+    var caseDocs = $('case_docs') && $('case_docs').files ? $('case_docs').files : [];
+    var photo = $('photo') && $('photo').files ? $('photo').files[0] : null;
+    var officePhotos = $('office_photos') && $('office_photos').files ? $('office_photos').files : [];
+
+    var paths = { bar: null, tax: null, photo: null, cases: [], office: [] };
+    var jobs = [];
+    if (photo) jobs.push({ f: photo, key: 'photo', bucket: 'lawyer-photos', max: 900 });
+    if (barCard) jobs.push({ f: barCard, key: 'bar', bucket: 'lawyer-docs', max: 1400 });
+    if (taxCard) jobs.push({ f: taxCard, key: 'tax', bucket: 'lawyer-docs', max: 1400 });
+    var k;
+    for (k = 0; k < caseDocs.length && k < 5; k++) jobs.push({ f: caseDocs[k], key: 'cases', bucket: 'lawyer-docs', max: 1400 });
+    for (k = 0; k < officePhotos.length && k < 4; k++) jobs.push({ f: officePhotos[k], key: 'office', bucket: 'lawyer-photos', max: 1000 });
+
+    var idx = 0;
+    function next() {
+      if (idx >= jobs.length) { submitRow(); return; }
+      var job = jobs[idx++];
+      compressImage(job.f, job.max, function (f) {
+        uploadFile(f, job.bucket, 'reg', function (err, path) {
+          if (err) {
+            if (btn) { btn.disabled = false; btn.innerHTML = ar ? 'إرسال الملف للمراجعة' : 'Submit the profile for review'; }
+            msg(box, 'err', ar ? 'حصل خطأ في رفع أحد الملفات. جرّب تاني أو ارفع ملف أصغر.' : 'One of the files failed to upload. Try again or upload a smaller file.');
+            return;
+          }
+          if (job.key === 'cases') paths.cases.push(path);
+          else if (job.key === 'office') paths.office.push(path);
+          else paths[job.key] = path;
+          next();
+        });
+      });
+    }
+
+    function submitRow() {
+      var specs = checkedValues('spec');
+      if (!specs.length) {
+        if (btn) { btn.disabled = false; btn.innerHTML = ar ? 'إرسال الملف للمراجعة' : 'Submit the profile for review'; }
+        msg(box, 'err', ar ? 'اختار تخصص واحد على الأقل.' : 'Choose at least one specialisation.');
+        return;
+      }
+      var body = {
+        full_name: v('full_name'),
+        bar_number: v('bar_number'),
+        bar_record: v('bar_record'),
+        bar_year: v('bar_year') ? parseInt(v('bar_year'), 10) : null,
+        bar_expiry: v('bar_expiry') || null,
+        country: v('country') || 'EG',
+        governorate: v('governorate'),
+        city: v('city'),
+        specialties: specs,
+        languages: checkedValues('lang'),
+        years_experience: v('years_experience') ? parseInt(v('years_experience'), 10) : null,
+        expertise: v('expertise'),
+        certificates: v('certificates'),
+        office_name: v('office_name'),
+        address: v('address'),
+        map_link: v('map_link'),
+        phone: v('phone'),
+        whatsapp: v('whatsapp'),
+        email: v('email'),
+        bio: v('bio'),
+        photo_path: paths.photo,
+        office_photos: paths.office,
+        cases_summary: v('cases_summary'),
+        bar_card_path: paths.bar,
+        tax_card_path: paths.tax,
+        case_docs: paths.cases,
+        pledge: true
+      };
+      var email = v('email');
+      var pass = $('pass') ? $('pass').value : '';
+      var pass2 = $('pass2') ? $('pass2').value : '';
+      if (!email || !pass) {
+        if (btn) { btn.disabled = false; btn.innerHTML = ar ? 'إرسال الملف للمراجعة' : 'Submit the profile for review'; }
+        msg(box, 'err', ar ? 'محتاج بريد إلكتروني وكلمة سر للدخول لسكرتير المحامي.' : 'An email and a password are needed to sign in to the lawyer console.');
+        return;
+      }
+      if (pass.length < 6 || pass !== pass2) {
+        if (btn) { btn.disabled = false; btn.innerHTML = ar ? 'إرسال الملف للمراجعة' : 'Submit the profile for review'; }
+        msg(box, 'err', ar ? 'كلمة السر لازم 6 حروف على الأقل ومتطابقة في الحقلين.' : 'The password must be at least 6 characters and match in both fields.');
+        return;
+      }
+      function insertProfile(token) {
+        api('POST', '/rest/v1/lawyers', body, function (st) {
+          if (btn) { btn.disabled = false; btn.innerHTML = ar ? 'إرسال الملف للمراجعة' : 'Submit the profile for review'; }
+          if (st === 201 || st === 200 || st === 204) {
+            $('regForm').innerHTML = '<div class="form-msg ok" style="display:block">' +
+              (ar ? '<b>تم إنشاء حسابك وإرسال ملفك للمراجعة.</b><br>هنراجعه يدويًا، ولو اتقبل هيظهر في دليل المحامين. تقدر تدخل <a href="console.html">لوحة المحامي</a> بنفس البريد وكلمة السر من دلوقتي.'
+                  : '<b>Your account is created and your profile is submitted for review.</b><br>It will be reviewed by hand and published once approved. You can sign in to the <a href="console.html">lawyer console</a> with the same email and password now.') + '</div>';
+          } else {
+            msg(box, 'err', ar ? 'حصل خطأ أثناء إرسال الملف. جرّب تاني.' : 'Something went wrong while submitting. Try again.');
+          }
+        }, token);
+      }
+      api('POST', '/auth/v1/signup', { email: email, password: pass }, function (st, d) {
+        if (st === 200 && d && d.access_token) {
+          body.user_id = d.user.id;
+          insertProfile(d.access_token);
+        } else {
+          api('POST', '/auth/v1/token?grant_type=password', { email: email, password: pass }, function (st2, d2) {
+            if (st2 === 200 && d2 && d2.access_token) {
+              body.user_id = d2.user.id;
+              insertProfile(d2.access_token);
+            } else {
+              if (btn) { btn.disabled = false; btn.innerHTML = ar ? 'إرسال الملف للمراجعة' : 'Submit the profile for review'; }
+              msg(box, 'err', ar ? 'البريد ده مستخدم قبل كده بكلمة سر تانية. جرّب تدخل من لوحة المحامي أو استخدم بريد تاني.' : 'This email is already used with a different password. Sign in from the lawyer console or use another email.');
+            }
+          });
+        }
+      });
+      return;
+      api('POST', '/rest/v1/lawyers', body, function (st) {
+        if (btn) { btn.disabled = false; btn.innerHTML = ar ? 'إرسال الملف للمراجعة' : 'Submit the profile for review'; }
+        if (st === 201 || st === 200 || st === 204) {
+          $('regForm').innerHTML = '<div class="form-msg ok" style="display:block">' +
+            (ar ? '<b>تم إرسال ملفك للمراجعة.</b><br>هنراجعه يدويًا، ولو اتقبل هيظهر في دليل المحامين. مش بنشر أي ملف قبل المراجعة.'
+                : '<b>Your profile has been submitted for review.</b><br>It will be reviewed by hand and published in the directory once approved. Nothing is published before review.') + '</div>';
+        } else if (st === 401 || st === 403) {
+          msg(box, 'err', ar ? 'التسجيل مش مسموح دلوقتي. تواصل مع الإدارة.' : 'Registration is not allowed right now. Please contact the administration.');
+        } else {
+          msg(box, 'err', ar ? 'حصل خطأ أثناء الإرسال. تأكد إن تاريخ العضوية ساري وجرّب تاني.' : 'Something went wrong. Check that the membership date is valid and try again.');
+        }
+      });
+    }
+
+    next();
+    return false;
+  }
+
+  /* ---------- admin ---------- */
+  function adminToken() {
+    try { return localStorage.getItem('fanar_admin'); } catch (e) { return null; }
+  }
+
+  function initAdmin() {
+    var login = $('loginBtn');
+    if (!login) return;
+    var t = adminToken();
+    if (t) { state.adminToken = t; showPanel(); }
+    login.onclick = function () {
+      var email = $('adminEmail').value, pass = $('adminPass').value;
+      if (!email || !pass) return;
+      login.disabled = true;
+      api('POST', '/auth/v1/token?grant_type=password', { email: email, password: pass }, function (st, data) {
+        login.disabled = false;
+        if (st === 200 && data && data.access_token) {
+          state.adminToken = data.access_token;
+          try { localStorage.setItem('fanar_admin', data.access_token); } catch (e) {}
+          showPanel();
+        } else {
+          msg($('loginMsg'), 'err', state.lang === 'ar' ? 'البريد أو كلمة السر غير صحيحة.' : 'Wrong email or password.');
+        }
+      });
+    };
+    var lo = $('logoutBtn');
+    if (lo) lo.onclick = function () {
+      try { localStorage.removeItem('fanar_admin'); } catch (e) {}
+      state.adminToken = null;
+      $('panelBox').style.display = 'none';
+      $('loginBox').style.display = 'block';
+    };
+    var tabs = $('tabs');
+    if (tabs) {
+      var btns = tabs.getElementsByTagName('button');
+      for (var i = 0; i < btns.length; i++) {
+        btns[i].onclick = function () {
+          var all = tabs.getElementsByTagName('button');
+          for (var j = 0; j < all.length; j++) all[j].className = '';
+          this.className = 'on';
+          state.adminStatus = this.getAttribute('data-status');
+          loadAdmin();
+        };
+      }
+    }
+  }
+
+  function showPanel() {
+    $('loginBox').style.display = 'none';
+    $('panelBox').style.display = 'block';
+    var w = $('whoAmI');
+    if (w) w.innerHTML = state.lang === 'ar' ? 'مسجل الدخول كأدمن' : 'Signed in as administrator';
+    loadAdmin();
+  }
+
+  function loadAdmin() {
+    var box = $('adminList');
+    if (!box) return;
+    var ar = state.lang === 'ar';
+    box.innerHTML = '<p class="loading">' + (ar ? 'بيتم التحميل...' : 'Loading...') + '</p>';
+    api('GET', '/rest/v1/lawyers?select=*&order=created_at.desc', null, function (st, data) {
+      if (st !== 200 || !data) {
+        box.innerHTML = '<div class="empty">' + (ar ? 'انتهت الجلسة. سجّل الدخول تاني.' : 'Session expired. Please sign in again.') + '</div>';
+        return;
+      }
+      var counts = { pending: 0, approved: 0, rejected: 0, hidden: 0 };
+      var i;
+      for (i = 0; i < data.length; i++) if (counts[data[i].status] !== undefined) counts[data[i].status]++;
+      if ($('cPending')) $('cPending').innerHTML = '(' + counts.pending + ')';
+      if ($('cApproved')) $('cApproved').innerHTML = '(' + counts.approved + ')';
+      if ($('cRejected')) $('cRejected').innerHTML = '(' + counts.rejected + ')';
+      if ($('cHidden')) $('cHidden').innerHTML = '(' + counts.hidden + ')';
+      var html = '';
+      for (i = 0; i < data.length; i++) {
+        var l = data[i];
+        if (l.status !== state.adminStatus) continue;
+        html += '<div class="req">';
+        html += '<div class="req-head"><h3>' + esc(l.full_name) + '</h3><span class="when">' + esc((l.created_at || '').slice(0, 10)) + '</span></div>';
+        html += '<dl>';
+        html += '<dt>' + (ar ? 'رقم القيد' : 'Bar no.') + '</dt><dd>' + esc(l.bar_number || '—') + '</dd><br>';
+        html += '<dt>' + (ar ? 'رقم السجل' : 'Register') + '</dt><dd>' + esc(l.bar_record || '—') + '</dd><br>';
+        html += '<dt>' + (ar ? 'سنة القيد' : 'Bar year') + '</dt><dd>' + esc(l.bar_year || '—') + '</dd><br>';
+        html += '<dt>' + (ar ? 'انتهاء العضوية' : 'Membership expiry') + '</dt><dd>' + esc(l.bar_expiry || '—') + '</dd><br>';
+        html += '<dt>' + (ar ? 'التخصص' : 'Specialisation') + '</dt><dd>' + esc(specLabel(l.specialty)) + '</dd><br>';
+        html += '<dt>' + (ar ? 'المحافظة' : 'Governorate') + '</dt><dd>' + esc(govLabel(l.governorate)) + '</dd><br>';
+        html += '<dt>' + (ar ? 'المكتب' : 'Office') + '</dt><dd>' + esc(l.office_name || '—') + ' — ' + esc(l.address || '') + '</dd><br>';
+        html += '<dt>' + (ar ? 'التواصل' : 'Contact') + '</dt><dd>' + esc(l.phone || '') + (l.whatsapp ? ' / ' + esc(l.whatsapp) : '') + (l.email ? ' / ' + esc(l.email) : '') + '</dd><br>';
+        html += '<dt>' + (ar ? 'النبذة' : 'Biography') + '</dt><dd>' + esc(l.bio || '—') + '</dd>';
+        if (l.cases_summary) html += '<br><dt>' + (ar ? 'قضايا' : 'Cases') + '</dt><dd>' + esc(l.cases_summary) + '</dd>';
+        html += '</dl>';
+        html += '<ul class="doc-list">';
+        if (l.bar_card_path) html += '<li>' + (ar ? 'كارنيه العضوية: ' : 'Bar card: ') + '<a href="#" data-doc="' + esc(l.bar_card_path) + '">' + (ar ? 'فتح' : 'Open') + '</a></li>';
+        if (l.tax_card_path) html += '<li>' + (ar ? 'البطاقة الضريبية: ' : 'Tax card: ') + '<a href="#" data-doc="' + esc(l.tax_card_path) + '">' + (ar ? 'فتح' : 'Open') + '</a></li>';
+        if (l.case_docs && l.case_docs.length) {
+          for (var c = 0; c < l.case_docs.length; c++) {
+            html += '<li>' + (ar ? 'مستند قضية: ' : 'Case doc: ') + '<a href="#" data-doc="' + esc(l.case_docs[c]) + '">' + (ar ? 'فتح' : 'Open') + '</a></li>';
+          }
+        }
+        html += '</ul>';
+        html += '<div class="actions">';
+        if (l.status !== 'approved') html += '<button class="btn btn-dark btn-sm" data-act="approved" data-id="' + esc(l.id) + '">' + (ar ? 'موافقة ونشر' : 'Approve and publish') + '</button>';
+        if (l.status !== 'hidden') html += '<button class="btn btn-ghost btn-sm" data-act="hidden" data-id="' + esc(l.id) + '">' + (ar ? 'إخفاء' : 'Hide') + '</button>';
+        if (l.status !== 'rejected') html += '<button class="btn btn-ghost btn-sm" data-act="rejected" data-id="' + esc(l.id) + '">' + (ar ? 'رفض' : 'Reject') + '</button>';
+        html += '</div></div>';
+      }
+      box.innerHTML = html || ('<div class="empty">' + (ar ? 'مفيش ملفات في القسم ده.' : 'No profiles in this section.') + '</div>');
+      var acts = box.querySelectorAll('button[data-act]');
+      for (var a = 0; a < acts.length; a++) acts[a].onclick = function () { setStatus(this.getAttribute('data-id'), this.getAttribute('data-act')); };
+      var docs = box.querySelectorAll('a[data-doc]');
+      for (var d = 0; d < docs.length; d++) docs[d].onclick = function () { openDoc(this.getAttribute('data-doc')); return false; };
+    }, state.adminToken);
+  }
+
+  function setStatus(id, status) {
+    api('PATCH', '/rest/v1/lawyers?id=eq.' + encodeURIComponent(id), { status: status }, function (st) {
+      if (st === 204 || st === 200) loadAdmin();
+      else alert(state.lang === 'ar' ? 'تعذر تنفيذ الإجراء.' : 'The action failed.');
+    }, state.adminToken);
+  }
+
+  function openDoc(path) {
+    var x = new XMLHttpRequest();
+    x.open('POST', SB + '/storage/v1/object/sign/lawyer-docs/' + path, true);
+    x.setRequestHeader('apikey', KEY);
+    x.setRequestHeader('Authorization', 'Bearer ' + state.adminToken);
+    x.setRequestHeader('Content-Type', 'application/json');
+    x.onreadystatechange = function () {
+      if (x.readyState !== 4) return;
+      if (x.status === 200) {
+        var d = null;
+        try { d = JSON.parse(x.responseText); } catch (e) {}
+        if (d && d.signedURL) window.open(SB + '/storage/v1' + d.signedURL, '_blank');
+      } else {
+        alert(state.lang === 'ar' ? 'تعذر فتح المستند.' : 'Could not open the document.');
+      }
+    };
+    x.send(JSON.stringify({ expiresIn: 3600 }));
+  }
+
+  /* ---------- assessment ---------- */
+  function initAssess() {
+    var wrap = $('assessTypes');
+    if (!wrap) return;
+    var btns = wrap.getElementsByTagName('button');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].onclick = function () {
+        var all = wrap.getElementsByTagName('button');
+        for (var j = 0; j < all.length; j++) all[j].className = '';
+        this.className = 'on';
+        state.assess = this.getAttribute('data-type');
+        renderAssess(state.assess);
+      };
+    }
+    var d = $('eventDate');
+    if (d) d.onchange = renderDate;
+  }
+
+  function renderAssess(type) {
+    var data = ASSESS[type];
+    if (!data) return;
+    var t = data[state.lang];
+    var out = $('assessOut');
+    if (!out) return;
+    $('assessTitle').innerHTML = esc(t.title);
+    var docs = '';
+    for (var i = 0; i < t.docs.length; i++) docs += '<li>' + esc(t.docs[i]) + '</li>';
+    $('assessDocs').innerHTML = docs;
+    $('assessMeta').innerHTML = '<div><b>' + (state.lang === 'ar' ? 'المدة المتوقعة: ' : 'Expected timeline: ') + '</b>' + esc(t.duration) + '</div>' +
+      '<div><b>' + (state.lang === 'ar' ? 'الجهة: ' : 'Authority: ') + '</b>' + esc(t.authority) + '</div>';
+    $('assessFirst').innerHTML = esc(t.first);
+    out.className = 'assess-out show';
+  }
+
+  function renderDate() {
+    var d = $('eventDate');
+    var out = $('dateOut');
+    if (!d || !out || !d.value) { if (out) out.innerHTML = ''; return; }
+    var parts = d.value.split('-');
+    var then = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+    var now = new Date();
+    var days = Math.floor((now.getTime() - then.getTime()) / 86400000);
+    var ar = state.lang === 'ar';
+    if (days < 0) {
+      out.innerHTML = ar ? 'التاريخ ده في المستقبل.' : 'That date is in the future.';
+      return;
+    }
+    var months = Math.floor(days / 30);
+    out.innerHTML = (ar ? 'فات على التاريخ ده ' : 'Time since that date: ') + '<b>' + days + '</b> ' +
+      (ar ? 'يوم' : 'days') + ' (≈ ' + months + (ar ? ' شهر' : ' months') + '). ' +
+      (ar ? 'كل يوم بيعدّي ممكن يأثر على موقفك — اسأل محامي متخصص بسرعة.' : 'Every day can affect your position — speak to a specialised lawyer soon.');
+  }
+
+  /* ---------- case route ---------- */
+  function countryName(code) {
+    for (var i = 0; i < COUNTRIES.length; i++) if (COUNTRIES[i][0] === code) return state.lang === 'ar' ? COUNTRIES[i][1] : COUNTRIES[i][2];
+    return code || '';
+  }
+
+  function initRoute() {
+    var btn = $('routeBtn');
+    if (!btn) return;
+    btn.onclick = function () { buildRoute(); };
+  }
+
+  function buildRoute() {
+    var ar = state.lang === 'ar';
+    var out = $('routeOut');
+    if (!out) return;
+    var flagSel = $('flag');
+    var flagCode = flagSel ? flagSel.value : 'PA';
+    var portSel = $('port');
+    var portId = portSel ? portSel.value : 'alexandria';
+    var portName = '', portCountry = '';
+    for (var i = 0; i < PORTS.length; i++) {
+      if (PORTS[i][0] === portId) { portName = ar ? PORTS[i][1] : PORTS[i][2]; portCountry = PORTS[i][3]; }
+    }
+    var ownerCode = $('ownerCountry') ? $('ownerCountry').value : 'EG';
+    var caseType = $('routeCase') ? $('routeCase').value : 'injury';
+
+    out.innerHTML = '<p class="loading">' + (ar ? 'بيتم تجهيز المسار...' : 'Building the route...') + '</p>';
+
+    var roles = [
+      { key: 'flag', code: flagCode, title: ar ? 'دولة العلم' : 'Flag state', where: countryName(flagCode),
+        text: ar ? 'سلطة العلم البحري في ' + countryName(flagCode) + '، والقضاء المختص هناك لو العقد أو القانون بيسمح بكده.'
+                 : 'The maritime administration of ' + countryName(flagCode) + ', and the competent courts there where the contract or the law allows it.' },
+      { key: 'port', code: portCountry, title: ar ? 'دولة الميناء' : 'Port state', where: portName + (portCountry ? ' — ' + countryName(portCountry) : ''),
+        text: ar ? 'سلطات الميناء وتفتيش العمل البحري في ' + portName + '، والقضاء المحلي، وتقدر تقدم شكوى هناك.'
+                 : 'The port authorities and maritime labour inspection at ' + portName + ', the local courts, and you can lodge a complaint there.' },
+      { key: 'owner', code: ownerCode, title: ar ? 'بلد المالك أو المشغّل' : 'Owner / operator country', where: countryName(ownerCode),
+        text: ar ? 'قضاء موطن المالك أو المشغّل في ' + countryName(ownerCode) + '، والتحكيم لو العقد فيه شرط تحكيم.'
+                 : 'The courts of the owner or operator in ' + countryName(ownerCode) + ', and arbitration where the contract has an arbitration clause.' }
+    ];
+
+    var got = 0;
+    var results = [];
+    function done() {
+      got++;
+      if (got < roles.length) return;
+      var h = '<div class="cards">';
+      for (var k = 0; k < roles.length; k++) {
+        var role = roles[k];
+        var lawyers = results[k] || [];
+        h += '<div class="card" style="width:31%">';
+        h += '<h3>' + esc(role.title) + '</h3>';
+        h += '<p class="small" style="margin:0 0 8px">' + esc(role.where) + '</p>';
+        h += '<p>' + esc(role.text) + '</p>';
+        if (lawyers.length) {
+          h += '<p class="small" style="margin:10px 0 4px"><b>' + (ar ? 'محامون مسجلون: ' : 'Registered lawyers: ') + '</b></p><ul style="margin:0;padding:0 18px 0 0">';
+          for (var q = 0; q < lawyers.length; q++) {
+            h += '<li><a href="lawyer.html?id=' + encodeURIComponent(lawyers[q].id) + '">' + esc(lawyers[q].full_name) + '</a></li>';
+          }
+          h += '</ul>';
+        } else {
+          h += '<p class="small" style="margin:10px 0 0">' + (ar ? 'مفيش محامين مسجلين في البلد دي لسه.' : 'No lawyers registered in this country yet.') + '</p>';
+        }
+        h += '</div>';
+      }
+      h += '</div>';
+
+      var t = ASSESS[caseType] ? ASSESS[caseType][state.lang] : null;
+      if (t) {
+        h += '<div class="panel"><h2 style="margin-top:0">' + (ar ? 'المستندات المطلوبة' : 'Documents required') + '</h2><ul>';
+        for (var d = 0; d < t.docs.length; d++) h += '<li>' + esc(t.docs[d]) + '</li>';
+        h += '</ul></div>';
+      }
+
+      h += '<div class="panel"><h2 style="margin-top:0">' + (ar ? 'ترتيب الخطوات' : 'Order of the steps') + '</h2><ol>';
+      var steps = ar ? [
+        'وثّق الواقعة فورًا: صور، تقرير الحادث، بيانات الشهود، وأي مراسلة مع الشركة.',
+        'جمّع المستندات الأساسية: العقد، كتاب البحار، جواز السفر، وإثبات الأجر.',
+        'اقرا شرط القانون والتحكيم في العقد عشان تحدد الجهة الأنسب.',
+        'كلّم محامي في البلد الأنسب (العلم أو الميناء أو موطن المالك) واتفق على الأتعاب معاه مباشرة.',
+        'ابعت مطالبة مكتوبة للشركة أو المالك واحتفظ بنسخة وتاريخ الإرسال.'
+      ] : [
+        'Document the event immediately: photos, the accident report, witness details and any correspondence with the company.',
+        'Collect the core documents: the contract, the seaman\u2019s book, the passport and proof of wage.',
+        'Read the law and arbitration clause in the contract to identify the most suitable forum.',
+        'Speak to a lawyer in the most suitable country (flag, port or the owner\u2019s home) and agree the fee with them directly.',
+        'Send a written demand to the company or the owner and keep a copy with the date it was sent.'
+      ];
+      for (var st = 0; st < steps.length; st++) h += '<li>' + esc(steps[st]) + '</li>';
+      h += '</ol></div>';
+
+      out.innerHTML = h;
+    }
+
+    for (var j = 0; j < roles.length; j++) {
+      (function (role, index) {
+        if (!role.code) { results[index] = []; done(); return; }
+        api('GET', '/rest/v1/lawyers_public?select=id,full_name,office_name&country=eq.' + encodeURIComponent(role.code) + '&order=full_name.asc', null, function (st, data) {
+          results[index] = (st === 200 && data) ? data : [];
+          done();
+        });
+      })(roles[j], j);
+    }
+  }
+
+  /* ---------- boot ---------- */
+  function boot() {
+    var saved = null;
+    try { saved = localStorage.getItem('fanar_lang'); } catch (e) {}
+    fillSelects();
+    initDirectory();
+    initProfile();
+    initRegister();
+    initAdmin();
+    initAssess();
+    initRoute();
+    var btn = $('langBtn');
+    if (btn) btn.onclick = function () { applyLang(state.lang === 'ar' ? 'en' : 'ar'); };
+    var mb = $('menuBtn');
+    if (mb) mb.onclick = function () {
+      var nav = $('nav');
+      if (nav) nav.className = nav.className.indexOf('open') === -1 ? 'main-nav open' : 'main-nav';
+    };
+    if (saved === 'en') applyLang('en');
+  }
+
+  if (document.addEventListener) document.addEventListener('DOMContentLoaded', boot);
+  else window.onload = boot;
+})();
