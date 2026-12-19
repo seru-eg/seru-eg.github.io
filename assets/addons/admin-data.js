@@ -450,8 +450,15 @@
     markSeen();
   }
 
+  function ready() {
+    var l = document.documentElement.getAttribute('lang') || 'ar';
+    if (l === 'ar' || l === 'en') return true;
+    return !!(window.SERU_I18N && window.SERU_I18N.dict);
+  }
+
   function tick() {
     if (!token()) return;
+    if (!ready()) return;
     var panel = $('panelBox');
     if (panel && panel.style.display !== 'none') {
       if (started) return;
