@@ -12,8 +12,14 @@
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function token() { try { return localStorage.getItem('fanar_admin'); } catch (e) { return null; } }
-  function isAr() { return (document.documentElement.getAttribute('lang') || 'ar') !== 'en'; }
-  function T(ar, en) { return isAr() ? ar : en; }
+  function lang() { return document.documentElement.getAttribute('lang') || 'ar'; }
+  function T(ar, en) {
+    var l = lang();
+    if (l === 'ar') return ar;
+    if (l === 'en') return en;
+    var d = (window.SERU_I18N && window.SERU_I18N.dict) || {};
+    return d[ar] || en;
+  }
 
   function api(method, path, body, cb) {
     var x = new XMLHttpRequest();
