@@ -744,6 +744,43 @@
       };
       return;
     }
+    if (state.adminStatus === 'plans') {
+      var ph = '<div class="form-card" style="margin-bottom:18px">';
+      ph += '<h3 style="margin:0 0 6px">' + (ar ? 'الباقات' : 'Plans') + '</h3>';
+      ph += '<p class="small" style="margin:0 0 12px">' + (ar
+        ? 'التفعيل يدوي من هنا. مفيش دفع جوه الموقع ومفيش أسعار معروضة.'
+        : 'Activation is manual from here. There is no payment inside the site and no prices are shown.') + '</p>';
+      ph += '<dl style="margin:0">';
+      ph += '<dt>' + (ar ? 'المجاني' : 'Free') + '</dt><dd>' + (ar
+        ? 'ملف منشور في الدليل، استقبال طلبات الجمهور، متابعة قضية بكود، تنبيهات الجلسات في اللوحة.'
+        : 'Published directory profile, public requests, case tracking by code, hearing alerts in the console.') + '</dd><br>';
+      ph += '<dt>' + (ar ? 'pro' : 'pro') + '</dt><dd>' + (ar
+        ? 'كل حاجة في المجاني + أولوية في ترتيب الدليل (بدون ترتيب مدفوع داخل نتائج البحث) + صندوق مستندات أوسع + تنبيهات ntfy على الموبايل + مساحة أكبر لتوثيق الخبرة.'
+        : 'Everything in Free plus earlier placement in the directory list (no paid ranking inside search results), a larger document box, mobile ntfy alerts, and more room for expertise documentation.') + '</dd>';
+      ph += '</dl></div>';
+      box.innerHTML = ph + '<div id="planList"><p class="loading">' + (ar ? 'بيتم التحميل...' : 'Loading...') + '</p></div>';
+      api('GET', '/rest/v1/lawyers?select=id,full_name,plan,status,created_at&order=created_at.desc', null, function (st, data) {
+        var l = $('planList');
+        if (!l) return;
+        if (st !== 200 || !data) { l.innerHTML = '<div class="empty">' + (ar ? 'انتهت الجلسة. سجّل الدخول تاني.' : 'Session expired. Please sign in again.') + '</div>'; return; }
+        if (!data.length) { l.innerHTML = '<div class="empty">' + (ar ? 'مفيش محامين مسجلين لسه.' : 'No registered lawyers yet.') + '</div>'; return; }
+        var h = '';
+        for (var i = 0; i < data.length; i++) {
+          var r = data[i];
+          var stat = r.status === 'approved' ? (ar ? 'منشور' : 'published') : r.status === 'pending' ? (ar ? 'بانتظار المراجعة' : 'pending') : (ar ? r.status : r.status);
+          h += '<div class="req"><div class="req-head"><h3>' + esc(r.full_name || '—') + '</h3><span class="when">' + esc(stat) + '</span></div>';
+          h += '<div class="actions"><label class="small" for="pl_' + esc(r.id) + '" style="margin-left:8px">' + (ar ? 'الباقة' : 'Plan') + '</label> ';
+          h += '<select class="lang-sel" id="pl_' + esc(r.id) + '" data-plan-sel="' + esc(r.id) + '">';
+          h += '<option value="free"' + ((r.plan || 'free') === 'free' ? ' selected' : '') + '>free</option>';
+          h += '<option value="pro"' + (r.plan === 'pro' ? ' selected' : '') + '>pro</option>';
+          h += '</select></div></div>';
+        }
+        l.innerHTML = h;
+        var sels = l.querySelectorAll('select[data-plan-sel]');
+        for (var k = 0; k < sels.length; k++) sels[k].onchange = function () { setPlan(this.getAttribute('data-plan-sel'), this.value); };
+      }, state.adminToken);
+      return;
+    }
     if (state.adminStatus === 'requests') {
       api('GET', '/rest/v1/requests?select=*&order=created_at.desc&limit=100', null, function (st, data) {
         if (st !== 200 || !data) { box.innerHTML = '<div class="empty">' + (ar ? 'تعذر تحميل الطلبات.' : 'Could not load requests.') + '</div>'; return; }
