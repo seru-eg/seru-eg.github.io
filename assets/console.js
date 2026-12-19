@@ -66,6 +66,42 @@
       state.cases = d || [];
       renderList();
       renderSummary();
+      upcoming();
+      try { if (window.Notification && Notification.permission === 'default') Notification.requestPermission(); } catch (e) {}
+    }, state.token);
+  }
+
+  function upcoming() {
+    var now = new Date();
+    api('GET', '/rest/v1/hearings?select=at,court,case_id&at=gte.' + encodeURIComponent(now.toISOString()) + '&order=at.asc&limit=50', null, function (st, d) {
+      if (st !== 200 || !d || !d.length) return;
+      var A = ar();
+      var soon = [], day = [];
+      for (var i = 0; i < d.length; i++) {
+        var t = new Date(d[i].at);
+        var hrs = (t.getTime() - now.getTime()) / 3600000;
+        if (hrs <= 1.5) soon.push(d[i]);
+        else if (hrs <= 24) day.push(d[i]);
+      }
+      if (!soon.length && !day.length) return;
+      var h = '<div class="panel" style="border-top-color:#8C2020">';
+      if (soon.length) {
+        h += '<p style="margin:0 0 6px"><b>' + (A ? 'جلسة بعد ساعة:' : 'Hearing within an hour:') + '</b> ' +
+          esc((soon[0].at || '').slice(0, 16).replace('T', ' ')) + ' — ' + esc(soon[0].court || '') + '</p>';
+      }
+      if (day.length) {
+        h += '<p style="margin:0"><b>' + (A ? 'جلسة خلال 24 ساعة:' : 'Hearing within 24 hours:') + '</b> ' +
+          esc((day[0].at || '').slice(0, 16).replace('T', ' ')) + ' — ' + esc(day[0].court || '') + '</p>';
+      }
+      h += '</div>';
+      var box = $('cSummary');
+      if (box) box.innerHTML = h + box.innerHTML;
+      try {
+        if (window.Notification && Notification.permission === 'granted') {
+          if (soon.length) new Notification(A ? 'جلسة بعد ساعة' : 'Hearing within an hour', { body: soon[0].court || '' });
+          else if (day.length) new Notification(A ? 'جلسة خلال 24 ساعة' : 'Hearing within 24 hours', { body: day[0].court || '' });
+        }
+      } catch (e) {}
     }, state.token);
   }
 
