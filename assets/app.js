@@ -755,12 +755,16 @@
         }
         html += '</ul>';
         html += '<div class="actions">';
+        html += '<span class="badge" style="margin-left:8px">' + (ar ? 'الباقة: ' : 'Plan: ') + esc(l.plan || 'free') + '</span> ';
+        html += '<button class="btn btn-ghost btn-sm" data-plan="' + (l.plan === 'pro' ? 'free' : 'pro') + '" data-id="' + esc(l.id) + '">' + (l.plan === 'pro' ? (ar ? 'إرجاع للمجاني' : 'Set to free') : (ar ? 'تفعيل pro' : 'Activate pro')) + '</button>';
         if (l.status !== 'approved') html += '<button class="btn btn-dark btn-sm" data-act="approved" data-id="' + esc(l.id) + '">' + (ar ? 'موافقة ونشر' : 'Approve and publish') + '</button>';
         if (l.status !== 'hidden') html += '<button class="btn btn-ghost btn-sm" data-act="hidden" data-id="' + esc(l.id) + '">' + (ar ? 'إخفاء' : 'Hide') + '</button>';
         if (l.status !== 'rejected') html += '<button class="btn btn-ghost btn-sm" data-act="rejected" data-id="' + esc(l.id) + '">' + (ar ? 'رفض' : 'Reject') + '</button>';
         html += '</div></div>';
       }
       box.innerHTML = html || ('<div class="empty">' + (ar ? 'مفيش ملفات في القسم ده.' : 'No profiles in this section.') + '</div>');
+      var plans = box.querySelectorAll('button[data-plan]');
+      for (var pp = 0; pp < plans.length; pp++) plans[pp].onclick = function () { setPlan(this.getAttribute('data-id'), this.getAttribute('data-plan')); };
       var acts = box.querySelectorAll('button[data-act]');
       for (var a = 0; a < acts.length; a++) acts[a].onclick = function () { setStatus(this.getAttribute('data-id'), this.getAttribute('data-act')); };
       var docs = box.querySelectorAll('a[data-doc]');
@@ -770,6 +774,13 @@
 
   function setStatus(id, status) {
     api('PATCH', '/rest/v1/lawyers?id=eq.' + encodeURIComponent(id), { status: status }, function (st) {
+      if (st === 204 || st === 200) loadAdmin();
+      else alert(state.lang === 'ar' ? 'تعذر تنفيذ الإجراء.' : 'The action failed.');
+    }, state.adminToken);
+  }
+
+  function setPlan(id, plan) {
+    api('PATCH', '/rest/v1/lawyers?id=eq.' + encodeURIComponent(id), { plan: plan }, function (st) {
       if (st === 204 || st === 200) loadAdmin();
       else alert(state.lang === 'ar' ? 'تعذر تنفيذ الإجراء.' : 'The action failed.');
     }, state.adminToken);
