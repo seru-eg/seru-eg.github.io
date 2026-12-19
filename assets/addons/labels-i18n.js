@@ -73,5 +73,40 @@
     return (row && row[lang]) || en || ar || '';
   }
 
-  window.SERU_LABELS = { specs: SPECS, spec: spec };
+  var GOVS = {
+    cairo:      { ru: 'Каир', el: 'Κάιρο', zh: '开罗', hi: 'काहिरा' },
+    giza:       { ru: 'Гиза', el: 'Γκίζα', zh: '吉萨', hi: 'गीज़ा' },
+    alexandria: { ru: 'Александрия', el: 'Αλεξάνδρεια', zh: '亚历山大', hi: 'अलेक्जेंड्रिया' },
+    qalyubia:   { ru: 'Кальюбия', el: 'Καλιούμπια', zh: '卡柳比亚', hi: 'कल्यूबिया' },
+    sharqia:    { ru: 'Шаркия', el: 'Σαρκία', zh: '谢尔基亚', hi: 'शरक़िया' },
+    dakahlia:   { ru: 'Дакахлия', el: 'Ντακάχλια', zh: '达卡赫利亚', hi: 'दक़हलिया' },
+    gharbia:    { ru: 'Гарбия', el: 'Γαρμπία', zh: '加尔比亚', hi: 'ग़रबिया' },
+    monufia:    { ru: 'Менуфия', el: 'Μενούφια', zh: '梅努菲亚', hi: 'मनूफ़िया' },
+    beheira:    { ru: 'Бухейра', el: 'Μπεχέιρα', zh: '布海拉', hi: 'बुहैरा' },
+    kafrelsheikh: { ru: 'Кафр-эш-Шейх', el: 'Καφρ ελ Σέιχ', zh: '谢赫村', hi: 'कफ़्र एल-शेख़' },
+    damietta:   { ru: 'Дамиетта', el: 'Νταμιέτα', zh: '达米埃塔', hi: 'दम्यात' },
+    portsaid:  { ru: 'Порт-Саид', el: 'Πορτ Σάιντ', zh: '塞得港', hi: 'पोर्ट सईद' },
+    ismailia:   { ru: 'Исмаилия', el: 'Ισμαηλία', zh: '伊斯梅利亚', hi: 'इस्माइलिया' },
+    suez:       { ru: 'Суэц', el: 'Σουέζ', zh: '苏伊士', hi: 'सुएज़' },
+    northsinai: { ru: 'Северный Синай', el: 'Βόρειο Σινά', zh: '北西奈', hi: 'उत्तर सिनाई' },
+    southsinai: { ru: 'Южный Синай', el: 'Νότιο Σινά', zh: '南西奈', hi: 'दक्षिण सिनाई' },
+    benisuef:   { ru: 'Бени-Суэйф', el: 'Μπένι Σουέιφ', zh: '贝尼苏韦夫', hi: 'बनी सुएफ़' },
+    fayoum:     { ru: 'Файюм', el: 'Φαγιούμ', zh: '法尤姆', hi: 'फ़य्यूम' },
+    minya:      { ru: 'Минья', el: 'Μίνια', zh: '明亚', hi: 'मिन्या' },
+    asyut:      { ru: 'Асьют', el: 'Ασιούτ', zh: '艾斯尤特', hi: 'अस्यूत' },
+    sohag:      { ru: 'Сохаг', el: 'Σοχάγκ', zh: '索哈杰', hi: 'सोहाग' },
+    qena:       { ru: 'Кена', el: 'Κένα', zh: '基纳', hi: 'क़ेना' },
+    luxor:      { ru: 'Луксор', el: 'Λούξορ', zh: '卢克索', hi: 'लक्सर' },
+    aswan:      { ru: 'Асуан', el: 'Ασουάν', zh: '阿斯旺', hi: 'असवान' }
+  };
+
+  function gov(key, lang, ar, en) {
+    if (!key) return '';
+    if (lang === 'ar') return ar || '';
+    var row = GOVS[key];
+    if (row && row[lang]) return row[lang];
+    return en || ar || '';
+  }
+
+  window.SERU_LABELS = { specs: SPECS, spec: spec, govs: GOVS, gov: gov };
 })();
