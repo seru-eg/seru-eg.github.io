@@ -13,6 +13,7 @@
   }
   function dict() { return (window.SERU_I18N && window.SERU_I18N.dict) || {}; }
   function t(ar) { var d = dict(); return d[ar] || ar; }
+  function tFn() { return function (ar) { return t(ar); }; }
 
   function api(path, token, cb) {
     var x = new XMLHttpRequest();
@@ -51,9 +52,9 @@
     var id = qs('id');
     if (!id) return;
     var posts = $('seru-posts'), appt = $('seru-appointment'), rate = $('seru-rating');
-    if (posts && window.SERU_POSTS) window.SERU_POSTS.mount(posts, { lawyerId: id, editable: false, dict: dict() });
-    if (appt && window.SERU_APPT) window.SERU_APPT.mount(appt, { lawyerId: id, dict: dict() });
-    if (rate && window.SERU_RATE) window.SERU_RATE.mount(rate, { lawyerId: id, dict: dict() });
+    if (posts && window.SERU_POSTS) window.SERU_POSTS.mount(posts, { lawyerId: id, editable: false, dict: dict(), t: tFn() });
+    if (appt && window.SERU_APPT) window.SERU_APPT.mount(appt, { lawyerId: id, dict: dict(), t: tFn() });
+    if (rate && window.SERU_RATE) window.SERU_RATE.mount(rate, { lawyerId: id, dict: dict(), t: tFn() });
   }
 
   function consolePage() {
