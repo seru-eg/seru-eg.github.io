@@ -153,6 +153,15 @@
       });
     }
   }
+
+  function afterDict(fn) {
+    var n = 0;
+    (function chk() {
+      if ((window.SERU_I18N && window.SERU_I18N.dict) || n > 30) { fn(); return; }
+      n++; setTimeout(chk, 120);
+    })();
+  }
   autoMount();
+  afterDict(autoMount);
   document.addEventListener('seru:dict', function () { autoMount(); });
 })();

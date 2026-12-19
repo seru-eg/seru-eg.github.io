@@ -129,6 +129,14 @@
     return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
 
+  function afterDict(fn) {
+    var n = 0;
+    (function chk() {
+      if ((window.SERU_I18N && window.SERU_I18N.dict) || n > 30) { fn(); return; }
+      n++; setTimeout(chk, 120);
+    })();
+  }
+  afterDict(page);
   document.addEventListener('seru:dict', function () { setTimeout(page, 60); });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', page);
   else page();
