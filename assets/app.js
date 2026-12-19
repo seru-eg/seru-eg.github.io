@@ -519,7 +519,7 @@
     var box = $('regMsg');
     var v = function (id) { var e = $(id); return e ? (e.value || '').replace(/^\s+|\s+$/g, '') : ''; };
     var need = [['full_name', ar ? 'الاسم الكامل' : 'Full name'], ['bar_number', ar ? 'رقم القيد' : 'Bar number'],
-      ['bar_expiry', ar ? 'تاريخ انتهاء العضوية' : 'Membership expiry'], ['specialty', ar ? 'التخصص' : 'Specialisation'],
+      ['bar_expiry', ar ? 'تاريخ انتهاء العضوية' : 'Membership expiry'],
       ['governorate', ar ? 'المحافظة' : 'Governorate'], ['office_name', ar ? 'اسم المكتب' : 'Office name'],
       ['phone', ar ? 'رقم الموبايل' : 'Mobile number'], ['bio', ar ? 'النبذة' : 'Biography']];
     for (var i = 0; i < need.length; i++) {
