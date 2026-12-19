@@ -1,4 +1,9 @@
 User-agent: *
 Allow: /
 Disallow: /admin.html
+Disallow: /console.html
+Disallow: /case.html
+Disallow: /lawyer.html
+Disallow: /myaccount.html
+Disallow: /stats.html
 Sitemap: https://seru-eg.github.io/sitemap.xml
