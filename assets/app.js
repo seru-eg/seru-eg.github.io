@@ -21,7 +21,8 @@
     { k: 'enforcement', ar: 'تنفيذ أحكام وتحكيم', en: 'Enforcement and arbitration' },
     { k: 'immigration', ar: 'هجرة وتأشيرات', en: 'Immigration and visas' },
     { k: 'cyber', ar: 'جرائم إلكترونية وحماية مستهلك', en: 'Cybercrime and consumer protection' },
-    { k: 'maritime', ar: 'قانون بحري', en: 'Maritime law' }
+    { k: 'maritime', ar: 'قانون بحري', en: 'Maritime law' },
+    { k: 'aviation', ar: 'قانون الطيران', en: 'Aviation law' }
   ];
 
 
