@@ -731,6 +731,27 @@
     if (!box) return;
     var ar = state.lang === 'ar';
     box.innerHTML = '<p class="loading">' + (ar ? 'بيتم التحميل...' : 'Loading...') + '</p>';
+    if (state.adminStatus === 'news') {
+      var h = '<div class="form-card" style="margin-bottom:18px"><div class="field"><label>' + (ar ? 'عنوان الخبر' : 'Title') + '</label><input type="text" id="nwTitle"></div>' +
+        '<div class="field"><label>' + (ar ? 'نص الخبر' : 'Body') + '</label><textarea id="nwBody"></textarea></div>' +
+        '<button class="btn btn-gold btn-sm" type="button" id="nwSave">' + (ar ? 'نشر الخبر' : 'Publish') + '</button></div><div id="nwList"></div>';
+      box.innerHTML = h;
+      api('GET', '/rest/v1/news?select=id,title,body,created_at&order=created_at.desc&limit=30', null, function (st, d) {
+        var l = $('nwList');
+        if (st !== 200 || !d || !d.length) { l.innerHTML = '<div class="empty">' + (ar ? 'مفيش أخبار.' : 'No news.') + '</div>'; return; }
+        var out = '';
+        for (var i = 0; i < d.length; i++) out += '<div class="req"><h3>' + esc(d[i].title) + '</h3><p class="small">' + esc((d[i].created_at || '').slice(0, 10)) + '</p><p>' + esc(d[i].body || '') + '</p></div>';
+        l.innerHTML = out;
+      }, state.adminToken);
+      $('nwSave').onclick = function () {
+        var t = $('nwTitle').value, b = $('nwBody').value;
+        if (!t) return;
+        api('POST', '/rest/v1/news', { title: t, body: b, published: true }, function (st) {
+          if (st === 201 || st === 200) loadAdmin();
+        }, state.adminToken);
+      };
+      return;
+    }
     if (state.adminStatus === 'requests') {
       api('GET', '/rest/v1/requests?select=*&order=created_at.desc&limit=100', null, function (st, data) {
         if (st !== 200 || !data) { box.innerHTML = '<div class="empty">' + (ar ? 'تعذر تحميل الطلبات.' : 'Could not load requests.') + '</div>'; return; }
