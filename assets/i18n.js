@@ -6,11 +6,21 @@
   var RTL = { ar: true };
   var cache = {};
 
+  function ver() {
+    var ss = document.getElementsByTagName('script');
+    for (var i = 0; i < ss.length; i++) {
+      var src = ss[i].src || '';
+      if (src.indexOf('i18n.js') > -1 && src.indexOf('?') > -1) return src.split('?')[1];
+    }
+    return '';
+  }
+
   function get(code, cb) {
     if (code === 'ar' || code === 'en') { cb({}); return; }
     if (cache[code]) { cb(cache[code]); return; }
     var x = new XMLHttpRequest();
-    x.open('GET', 'assets/i18n/' + code + '.json', true);
+    var q = ver();
+    x.open('GET', 'assets/i18n/' + code + '.json' + (q ? '?' + q : ''), true);
     x.onreadystatechange = function () {
       if (x.readyState !== 4) return;
       var d = {};
