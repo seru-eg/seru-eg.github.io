@@ -1,31 +1,79 @@
 {
- "name": "SERU — سرو",
- "short_name": "SERU",
- "description": "Lawyers directory and legal tools",
- "start_url": "index.html",
- "scope": "./",
- "display": "standalone",
- "background_color": "#061422",
- "theme_color": "#061422",
- "lang": "ar",
- "dir": "rtl",
- "icons": [
-  {
-   "src": "assets/icon-192.png",
-   "sizes": "192x192",
-   "type": "image/png",
-   "purpose": "any maskable"
-  },
-  {
-   "src": "assets/icon-512.png",
-   "sizes": "512x512",
-   "type": "image/png",
-   "purpose": "any maskable"
-  },
-  {
-   "src": "assets/apple-touch-icon.png",
-   "sizes": "180x180",
-   "type": "image/png"
-  }
- ]
+  "id": "./",
+  "name": "SERU — سرو · دليل المحامين والأدوات القانونية",
+  "short_name": "سرو SERU",
+  "description": "دليل محامين وأدوات قانونية في مصر: ملفات مهنية موثقة، تقييم حالة، قوالب، مكتبة مبسطة، وقسم للبحارة.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#061422",
+  "theme_color": "#061422",
+  "categories": ["legal", "reference", "productivity"],
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "assets/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "أكاديمية سرو",
+      "short_name": "الأكاديمية",
+      "description": "مسارات تدريب عملية وشهادة إتمام",
+      "url": "academy.html"
+    },
+    {
+      "name": "صندوق المستندات",
+      "short_name": "المستندات",
+      "description": "ارفع مستند وخد بصمته وشاركه بكود",
+      "url": "vault.html"
+    },
+    {
+      "name": "بحث شامل",
+      "short_name": "بحث",
+      "description": "بحث في المكتبة والقوالب والأخبار والأسئلة",
+      "url": "search.html"
+    },
+    {
+      "name": "قانون النهارده",
+      "short_name": "النهارده",
+      "description": "نصيحة قانونية قصيرة كل يوم",
+      "url": "law-of-day.html"
+    },
+    {
+      "name": "دليل المحامين",
+      "short_name": "المحامين",
+      "description": "ابحث عن محامي بالتخصص والمحافظة",
+      "url": "directory.html"
+    }
+  ]
 }

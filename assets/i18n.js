@@ -26,6 +26,7 @@
       var d = {};
       try { d = JSON.parse(x.responseText) || {}; } catch (e) { d = {}; }
       cache[code] = d;
+      window.SERU_I18N.dict = d;
       cb(d);
     };
     x.send(null);
@@ -44,6 +45,7 @@
     langs: LANGS,
     isRtl: function (code) { return !!RTL[code]; },
     load: get,
+    dict: null,
     apply: function (code, dict) {
       var html = document.documentElement;
       html.setAttribute('lang', code);

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سرو | صندوق المستندات — بصمة SHA-256 ومشاركة بكود</title>
+<meta name="description" content="ارفع مستند، احسب بصمته SHA-256 في المتصفح، وشاركه مع محاميك بكود قصير.">
+<meta name="theme-color" content="#061422">
+
+<meta property="og:title" content="سرو | صندوق المستندات — بصمة SHA-256 ومشاركة بكود">
+<meta property="og:description" content="ارفع مستند، احسب بصمته SHA-256 في المتصفح، وشاركه مع محاميك بكود قصير.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://seru-eg.github.io/vault.html">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="assets/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<meta property="og:image" content="https://seru-eg.github.io/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:site_name" content="SERU">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://seru-eg.github.io/assets/og-image.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v=20261219200745">
+<link rel="stylesheet" href="assets/addons/addons.css">
+</head>
+</head>
+<body class="page-vault">
+<a class="skip" href="#main">تخطي إلى المحتوى</a>
+<header class="site-head"><div class="wrap head-in"><a class="brand" href="index.html" aria-label="SERU"><img class="crest" src="assets/logo-gold.png" width="40" height="40" alt="" aria-hidden="true"><span class="brand-txt"><b>سرو</b><i>SERU</i></span></a><nav class="main-nav" id="nav"><ul><li><a href="index.html" data-ar="الرئيسية" data-en="Home">الرئيسية</a></li><li><a href="directory.html" data-ar="دليل المحامين" data-en="Directory">دليل المحامين</a></li><li><a href="request.html" data-ar="اطلب محامي" data-en="Request a lawyer">اطلب محامي</a></li><li><a href="seafarers.html" data-ar="للبحارة" data-en="For Seafarers">للبحارة</a></li><li><a href="assessment.html" data-ar="تقييم الحالة" data-en="Assessment">تقييم الحالة</a></li><li><a href="route.html" data-ar="مسار القضية" data-en="Case route">مسار القضية</a></li><li><a href="register.html" data-ar="سجّل كمحامي" data-en="For Lawyers">سجّل كمحامي</a></li></ul></nav><div class="head-tools"><select class="lang-sel" id="langSel" aria-label="Language"><option value="ar">العربية</option><option value="en">English</option><option value="fr">Français</option><option value="es">Español</option><option value="de">Deutsch</option><option value="it">Italiano</option><option value="tr">Türkçe</option><option value="ru">Русский</option><option value="el">Ελληνικά</option><option value="zh">中文</option><option value="hi">हिन्दी</option><option value="fil">Filipino</option></select><button class="menu-btn" id="menuBtn" type="button" aria-label="Menu">&#9776;</button></div></div></header>
+<div class="add-subnav"><div class="add-wrap"><a href="vault.html" data-ar="صندوق المستندات" data-en="Document vault">صندوق المستندات</a><a href="law-of-day.html" data-ar="قانون النهارده" data-en="Law of the day">قانون النهارده</a><a href="academy.html" data-ar="الأكاديمية" data-en="Academy">الأكاديمية</a><a href="search.html" data-ar="بحث شامل" data-en="Universal search">بحث شامل</a><a href="stats.html" data-ar="إحصائيات" data-en="Statistics">إحصائيات</a></div></div>
+<main id="main">
+<section class="add-band">
+  <div class="add-wrap">
+    <p class="eyebrow" data-ar="صندوق المستندات" data-en="Document vault">صندوق المستندات</p>
+    <h1 data-ar="ارفع مستندك، وخد بصمته، وابعته للمحامي بكود" data-en="Upload a document, take its fingerprint, send it to your lawyer with a code">ارفع مستندك، وخد بصمته، وابعته للمحامي بكود</h1>
+    <p data-ar="الملف بيتقرا على جهازك، والبصمة SHA-256 بتتحسب في المتصفح قبل أي رفع. بعدها بتاخد كود قصير تديه للمحامي، وهو بيفتح المستند من غير حساب ولا إيميل." data-en="The file is read on your device and its SHA-256 fingerprint is computed in the browser before anything is uploaded. You then get a short code for your lawyer, who opens the document without an account or an email.">الملف بيتقرا على جهازك، والبصمة SHA-256 بتتحسب في المتصفح قبل أي رفع. بعدها بتاخد كود قصير تديه للمحامي، وهو بيفتح المستند من غير حساب ولا إيميل.</p>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="add-wrap">
+    <div class="add-grid">
+
+      <div class="add-col">
+        <div class="add-panel">
+          <h2 data-ar="مستند جديد" data-en="A new document">مستند جديد</h2>
+          <div class="add-note">
+            <span data-ar="البصمة بتثبت إن الملف ما اتغيرش. لو أي حرف اتعدل بعد الرفع، البصمة بتتغير كلها — وده اللي بيخلي المقارنة مفيدة." data-en="The fingerprint proves the file has not changed. If a single character changes after upload the whole fingerprint changes, and that is what makes the comparison useful.">البصمة بتثبت إن الملف ما اتغيرش. لو أي حرف اتعدل بعد الرفع، البصمة بتتغير كلها — وده اللي بيخلي المقارنة مفيدة.</span>
+          </div>
+
+          <div class="add-field">
+            <label for="vFile" data-ar="الملف" data-en="File">الملف</label>
+            <div class="add-filewrap">
+              <input type="file" id="vFile">
+              <label class="pick" for="vFile" data-ar="اختار ملف من جهازك" data-en="Choose a file from your device">اختار ملف من جهازك</label>
+              <span class="add-filename" id="vFileName" data-ar="مفيش ملف مختار" data-en="No file chosen">مفيش ملف مختار</span>
+            </div>
+          </div>
+
+          <div class="add-field">
+            <label for="vNote" data-ar="وصف قصير (اختياري)" data-en="Short description (optional)">وصف قصير (اختياري)</label>
+            <input type="text" id="vNote" class="add-input" maxlength="140" data-ph-ar="مثال: عقد إيجار — نسخة للاطلاع" data-ph-en="e.g. Lease contract — copy for review">
+          </div>
+
+          <ul class="add-steps" id="vSteps">
+            <li><span class="n">1</span><span data-ar="اختيار الملف" data-en="Choose the file">اختيار الملف</span></li>
+            <li><span class="n">2</span><span data-ar="حساب البصمة على جهازك" data-en="Compute the fingerprint on your device">حساب البصمة على جهازك</span></li>
+            <li><span class="n">3</span><span data-ar="رفع المستند" data-en="Upload the document">رفع المستند</span></li>
+            <li><span class="n">4</span><span data-ar="كود المشاركة" data-en="Share code">كود المشاركة</span></li>
+          </ul>
+
+          <div class="add-prog" id="vProgWrap" style="display:none"><i id="vProg"></i></div>
+          <div class="add-msg" id="vMsg"></div>
+
+          <button class="btn btn-gold btn-block" type="button" id="vGo" data-ar="احسب البصمة وشارك" data-en="Compute the fingerprint and share">احسب البصمة وشارك</button>
+
+          <div id="vResult"></div>
+          <div id="vMyDocs"></div>
+        </div>
+      </div>
+
+      <div class="add-col">
+        <div class="add-panel">
+          <h2 data-ar="عندك كود؟ افتح المستند" data-en="Have a code? Open the document">عندك كود؟ افتح المستند</h2>
+          <p class="hint" data-ar="الكود بيوصلك من اللي رفع المستند. بيتكتب بحروف وأرقام، والشُرَط بتتجاهل." data-en="The code comes from whoever uploaded the document. Letters and digits only; dashes are ignored.">الكود بيوصلك من اللي رفع المستند. بيتكتب بحروف وأرقام، والشُرَط بتتجاهل.</p>
+          <div class="add-row">
+            <input type="text" id="vCode" class="add-input add-mono" maxlength="12" data-ph-ar="XXXX-XXXX" data-ph-en="XXXX-XXXX">
+            <button class="btn btn-dark" type="button" id="vOpen" data-ar="افتح" data-en="Open">افتح</button>
+          </div>
+          <div class="add-msg" id="vOpenMsg"></div>
+          <div id="vOpenOut"></div>
+        </div>
+
+        <div class="add-panel">
+          <h3 data-ar="تحقّق من بصمة ملف" data-en="Check a file fingerprint">تحقّق من بصمة ملف</h3>
+          <p class="hint" data-ar="لو المحامي بعتلك نسخة من المستند، ارفعها هنا: بنحسب بصمتها ونقارنها بالبصمة المسجلة على الكود." data-en="If your lawyer sent you a copy, load it here: we compute its fingerprint and compare it with the one recorded under the code.">لو المحامي بعتلك نسخة من المستند، ارفعها هنا: بنحسب بصمتها ونقارنها بالبصمة المسجلة على الكود.</p>
+          <div class="add-filewrap">
+            <input type="file" id="vCheckFile">
+            <label class="pick" for="vCheckFile" data-ar="اختار ملف للتحقق" data-en="Choose a file to check">اختار ملف للتحقق</label>
+          </div>
+          <div class="add-msg" id="vCheckMsg"></div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="add-note">
+      <b data-ar="قبل ما ترفع:" data-en="Before you upload:">قبل ما ترفع:</b>
+      <span data-ar="الصندوق ده لنقل نسخة للمراجعة، ومش بديل عن تسليم الأصل للمحامي. الكود اللي بتديه لحد هو مفتاح المستند، فمتبعتوش في مكان عام. لو المستند فيه بيانات حساسة جدًا، سلّمه للمحامي في المكتب." data-en="This vault moves a copy for review; it is not a replacement for giving the original to the lawyer. The code is the key to the document, so do not post it publicly. If the document is highly sensitive, hand it to the lawyer at the office.">الصندوق ده لنقل نسخة للمراجعة، ومش بديل عن تسليم الأصل للمحامي. الكود اللي بتديه لحد هو مفتاح المستند، فمتبعتوش في مكان عام. لو المستند فيه بيانات حساسة جدًا، سلّمه للمحامي في المكتب.</span>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="site-foot"><div class="wrap foot-in"><div class="foot-brand"><img class="crest" src="assets/logo-gold.png" width="36" height="36" alt="" aria-hidden="true"><div><b>سرو</b><span>SERU</span></div></div><div class="foot-col"><h4 data-ar="أقسام الموقع" data-en="Sections">أقسام الموقع</h4><ul><li><a href="directory.html" data-ar="دليل المحامين" data-en="Directory">دليل المحامين</a></li><li><a href="request.html" data-ar="اطلب محامي" data-en="Request a lawyer">اطلب محامي</a></li><li><a href="templates.html" data-ar="قوالب عقود" data-en="Templates">قوالب عقود</a></li><li><a href="calculator.html" data-ar="حاسبة تعويض" data-en="Calculator">حاسبة تعويض</a></li><li><a href="library.html" data-ar="مكتبة القانون" data-en="Library">مكتبة القانون</a></li><li><a href="faq.html" data-ar="أسئلة شائعة" data-en="FAQ">أسئلة شائعة</a></li><li><a href="news.html" data-ar="أخبار قانونية" data-en="News">أخبار قانونية</a></li><li><a href="tools.html" data-ar="أدوات البحار" data-en="Seafarer tools">أدوات البحار</a></li><li><a href="seafarers.html" data-ar="للبحارة" data-en="For Seafarers">للبحارة</a></li><li><a href="assessment.html" data-ar="تقييم الحالة" data-en="Assessment">تقييم الحالة</a></li><li><a href="route.html" data-ar="مسار القضية" data-en="Case route">مسار القضية</a></li><li><a href="register.html" data-ar="سجّل كمحامي" data-en="For Lawyers">سجّل كمحامي</a></li><li><a href="case.html" data-ar="متابعة القضية" data-en="Case tracking">متابعة القضية</a></li><li><a href="terms.html" data-ar="شروط الاستخدام" data-en="Terms">شروط الاستخدام</a></li><li><a href="privacy.html" data-ar="سياسة الخصوصية" data-en="Privacy">سياسة الخصوصية</a></li></ul></div><div class="foot-col"><h4 data-ar="تنبيه" data-en="Notice">تنبيه</h4><p class="foot-note" data-ar="«سرو» دليل محامين وأدوات، مش مكتب محاماة ومش وسيط، والأتعاب والاتفاق بينك وبين المحامي." data-en="SERU is a directory and a set of tools. It is not a law firm and not an intermediary. Fees and terms are agreed directly between you and the lawyer.">«سرو» دليل محامين وأدوات، مش مكتب محاماة ومش وسيط، والأتعاب والاتفاق بينك وبين المحامي.</p></div></div><div class="foot-bottom"><div class="wrap"><p class="foot-legal" data-ar="«سرو» دليل محامين وأدوات، مش مكتب محاماة ومش وسيط، والأتعاب والاتفاق بينك وبين المحامي." data-en="SERU is a directory and a set of tools. It is not a law firm and not an intermediary. Fees and terms are agreed directly between you and the lawyer.">«سرو» دليل محامين وأدوات، مش مكتب محاماة ومش وسيط، والأتعاب والاتفاق بينك وبين المحامي.</p><p class="foot-copy">© 2026 SERU</p></div></div></footer>
+<script src="assets/config.js"></script>
+<script src="assets/i18n.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/addons/addons.js"></script>
+<script src="assets/addons/vault.js"></script>
+<script src="assets/addons/pwa.js"></script>
+</body>
+</html>
