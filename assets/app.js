@@ -198,17 +198,23 @@
     return false;
   }
 
+  function trName(arText, enText) {
+    if (state.lang === 'ar') return arText;
+    var d = (window.SERU_I18N && window.SERU_I18N.dict) || {};
+    return d[arText] || enText;
+  }
+
   function specLabel(k) {
     if (k === 'naval') k = 'maritime';
     if (k === 'personal') k = 'family';
     if (k === 'commercial') k = 'corporate';
     if (k === 'general') k = 'contracts';
-    for (var i = 0; i < SPECS.length; i++) if (SPECS[i].k === k) return state.lang === 'ar' ? SPECS[i].ar : SPECS[i].en;
+    for (var i = 0; i < SPECS.length; i++) if (SPECS[i].k === k) return trName(SPECS[i].ar, SPECS[i].en);
     return k || '';
   }
 
   function govLabel(k) {
-    for (var i = 0; i < GOVS.length; i++) if (GOVS[i][0] === k) return state.lang === 'ar' ? GOVS[i][1] : GOVS[i][2];
+    for (var i = 0; i < GOVS.length; i++) if (GOVS[i][0] === k) return trName(GOVS[i][1], GOVS[i][2]);
     return k || '';
   }
 
@@ -216,23 +222,23 @@
     var i;
     var spec = $('spec');
     if (spec) {
-      spec.innerHTML = '<option value="">' + (state.lang === 'ar' ? 'كل التخصصات' : 'All specialisations') + '</option>';
+      spec.innerHTML = '<option value="">' + trName('كل التخصصات', 'All specialisations') + '</option>';
       for (i = 0; i < SPECS.length; i++) {
-        spec.innerHTML += '<option value="' + SPECS[i].k + '">' + esc(state.lang === 'ar' ? SPECS[i].ar : SPECS[i].en) + '</option>';
+        spec.innerHTML += '<option value="' + SPECS[i].k + '">' + esc(trName(SPECS[i].ar, SPECS[i].en)) + '</option>';
       }
     }
     var gov = $('gov');
     if (gov) {
-      gov.innerHTML = '<option value="">' + (state.lang === 'ar' ? 'كل المحافظات' : 'All governorates') + '</option>';
+      gov.innerHTML = '<option value="">' + trName('كل المحافظات', 'All governorates') + '</option>';
       for (i = 0; i < GOVS.length; i++) {
-        gov.innerHTML += '<option value="' + GOVS[i][0] + '">' + esc(state.lang === 'ar' ? GOVS[i][1] : GOVS[i][2]) + '</option>';
+        gov.innerHTML += '<option value="' + GOVS[i][0] + '">' + esc(trName(GOVS[i][1], GOVS[i][2])) + '</option>';
       }
     }
     var rs = $('specialty');
     if (rs) {
-      rs.innerHTML = '<option value="">' + (state.lang === 'ar' ? 'اختر التخصص' : 'Choose a specialisation') + '</option>';
+      rs.innerHTML = '<option value="">' + trName('اختر التخصص', 'Choose a specialisation') + '</option>';
       for (i = 0; i < SPECS.length; i++) {
-        rs.innerHTML += '<option value="' + SPECS[i].k + '">' + esc(state.lang === 'ar' ? SPECS[i].ar : SPECS[i].en) + '</option>';
+        rs.innerHTML += '<option value="' + SPECS[i].k + '">' + esc(trName(SPECS[i].ar, SPECS[i].en)) + '</option>';
       }
     }
     var ct = $('country');
@@ -246,7 +252,7 @@
     if (sc && !sc.innerHTML) {
       var h = '';
       for (i = 0; i < SPECS.length; i++) {
-        h += '<label class="chk"><input type="checkbox" name="spec" value="' + SPECS[i].k + '"> ' + esc(state.lang === 'ar' ? SPECS[i].ar : SPECS[i].en) + '</label>';
+        h += '<label class="chk"><input type="checkbox" name="spec" value="' + SPECS[i].k + '"> ' + esc(trName(SPECS[i].ar, SPECS[i].en)) + '</label>';
       }
       sc.innerHTML = h;
     }
@@ -281,19 +287,19 @@
     }
     var rs2 = $('rSpec');
     if (rs2) {
-      rs2.innerHTML = '<option value="">' + (state.lang === 'ar' ? 'كل التخصصات' : 'All specialisations') + '</option>';
-      for (i = 0; i < SPECS.length; i++) rs2.innerHTML += '<option value="' + SPECS[i].k + '">' + esc(state.lang === 'ar' ? SPECS[i].ar : SPECS[i].en) + '</option>';
+      rs2.innerHTML = '<option value="">' + trName('كل التخصصات', 'All specialisations') + '</option>';
+      for (i = 0; i < SPECS.length; i++) rs2.innerHTML += '<option value="' + SPECS[i].k + '">' + esc(trName(SPECS[i].ar, SPECS[i].en)) + '</option>';
     }
     var rg2 = $('rGov');
     if (rg2) {
-      rg2.innerHTML = '<option value="">' + (state.lang === 'ar' ? 'كل المحافظات' : 'All governorates') + '</option>';
-      for (i = 0; i < GOVS.length; i++) rg2.innerHTML += '<option value="' + GOVS[i][0] + '">' + esc(state.lang === 'ar' ? GOVS[i][1] : GOVS[i][2]) + '</option>';
+      rg2.innerHTML = '<option value="">' + trName('كل المحافظات', 'All governorates') + '</option>';
+      for (i = 0; i < GOVS.length; i++) rg2.innerHTML += '<option value="' + GOVS[i][0] + '">' + esc(trName(GOVS[i][1], GOVS[i][2])) + '</option>';
     }
     var rg = $('governorate');
     if (rg) {
       rg.innerHTML = '<option value="">' + (state.lang === 'ar' ? 'اختر المحافظة' : 'Choose a governorate') + '</option>';
       for (i = 0; i < GOVS.length; i++) {
-        rg.innerHTML += '<option value="' + GOVS[i][0] + '">' + esc(state.lang === 'ar' ? GOVS[i][1] : GOVS[i][2]) + '</option>';
+        rg.innerHTML += '<option value="' + GOVS[i][0] + '">' + esc(trName(GOVS[i][1], GOVS[i][2])) + '</option>';
       }
     }
   }
