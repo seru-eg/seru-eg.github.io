@@ -76,7 +76,7 @@
       h += '<div class="add-col">';
       h += '<div class="add-panel">';
       h += '<h3 style="margin-top:0" data-ar="' + A.esc(tr.title_ar) + '" data-en="' + A.esc(tr.title_en) + '">' + A.esc(tr.title_ar) + '</h3>';
-      h += '<p class="small">' + (tr.soon ? '<span class="add-badge">' + T('قريبًا', 'Coming soon') + '</span>' : '<span class="add-badge">' + A.esc(T(tr.level_ar, tr.level_en || tr.level_ar)) + '</span> <span class="add-badge add-badge-navy">' + A.esc(tr.hours + ' ' + T('ساعات', 'hours')) + '</span>') + '</p>';
+      h += '<p class="small">' + (tr.soon ? '<span class="add-badge">' + T('قريبًا', 'Coming soon') + '</span>' : '<span class="add-badge">' + T(tr.level_ar, tr.level_en || tr.level_ar) + '</span> <span class="add-badge add-badge-navy">' + A.esc(tr.hours + ' ') + T('ساعات', 'hours') + '</span>') + '</p>';
       h += '<p data-ar="' + A.esc(tr.desc_ar) + '" data-en="' + A.esc(tr.desc_en) + '">' + A.esc(tr.desc_ar) + '</p>';
       if (!tr.soon) {
         h += '<div class="add-bar" style="margin:10px 0"><i style="width:' + pct(dn, tot) + '%"></i></div>';
