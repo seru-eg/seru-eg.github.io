@@ -159,8 +159,15 @@
     fillSelects();
     form.onsubmit = submit;
     var sel = $('langSel');
-    if (sel) sel.addEventListener('change', function () { setTimeout(fillSelects, 30); });
+    if (sel) sel.addEventListener('change', function () { setTimeout(fillSelects, 60); setTimeout(fillSelects, 600); });
     document.addEventListener('seru:dict', fillSelects);
+    if (window.MutationObserver) {
+      var last = document.documentElement.getAttribute('lang');
+      new MutationObserver(function () {
+        var now = document.documentElement.getAttribute('lang');
+        if (now !== last) { last = now; fillSelects(); }
+      }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+    }
     if (window.SERU_I18N) window.SERU_I18N.apply(lang(), (window.SERU_I18N.dict) || {});
   }
 
