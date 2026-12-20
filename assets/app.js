@@ -834,6 +834,66 @@
       }, state.adminToken);
       return;
     }
+    if (state.adminStatus === 'survey') {
+      /* Survey: aggregated counts from the security-definer function, plus the
+         reasons, self-nominations (with phones) and recommendations, admin only. */
+      box.innerHTML = '<p class="loading">' + T('بيتم التحميل...', 'Loading...') + '</p>';
+      var counts = { yes: 0, no: 0, uyes: 0, uno: 0, nominees: 0 };
+      function paintSurvey() {
+        var h = '<div class="stats-row">' +
+          '<div class="stat"><b>' + (counts.yes || 0) + '</b><span>' + T('أوافق على المبادرة', 'Approved the initiative') + '</span></div>' +
+          '<div class="stat"><b>' + (counts.no || 0) + '</b><span>' + T('لا أوافق', 'Did not approve') + '</span></div>' +
+          '<div class="stat"><b>' + (counts.uyes || 0) + '</b><span>' + T('نافع للمحامين: نعم', 'Useful for lawyers: yes') + '</span></div>' +
+          '<div class="stat"><b>' + (counts.uno || 0) + '</b><span>' + T('نافع للمحامين: لا', 'Useful for lawyers: no') + '</span></div>' +
+          '<div class="stat"><b>' + (counts.nominees || 0) + '</b><span>' + T('مرشحون للانضمام', 'Nominated themselves') + '</span></div>' +
+          '<div class="stat"><b>' + (counts.visits || 0) + '</b><span>' + T('زيارات آخر ٣٠ يوم', 'Visits, last 30 days') + '</span></div>' +
+          '</div>';
+        h += '<h3 class="adm-h">' + T('مرشحون للانضمام', 'Self-nominations') + '</h3>' + '<div id="svNomBox"><p class="loading">' + T('بيتم التحميل...', 'Loading...') + '</p></div>';
+        h += '<h3 class="adm-h">' + T('أسباب التصويت', 'Vote reasons') + '</h3>' + '<div id="svWhyBox"><p class="loading">' + T('بيتم التحميل...', 'Loading...') + '</p></div>';
+        h += '<h3 class="adm-h">' + T('ترشيحات «محامي تعرفه»', 'Lawyer recommendations') + '</h3>' + '<div id="svRecBox"><p class="loading">' + T('بيتم التحميل...', 'Loading...') + '</p></div>';
+        box.innerHTML = h;
+        loadRows('survey_nominee', 'svNomBox', true);
+        loadRows('survey_reason', 'svWhyBox', false);
+        loadRows('survey_recommend', 'svRecBox', false);
+      }
+      function loadRows(kind, target, withPhone) {
+        api('GET', '/rest/v1/requests?select=*&kind=eq.' + kind + '&order=created_at.desc&limit=200', null, function (st, rows) {
+          var el = document.getElementById(target);
+          if (!el) return;
+          if (st !== 200 || !rows) { el.innerHTML = '<div class="empty">' + T('تعذر التحميل.', 'Could not load.') + '</div>'; return; }
+          if (!rows.length) { el.innerHTML = '<div class="empty">' + T('مفيش حاجة لسه.', 'Nothing yet.') + '</div>'; return; }
+          var h = '', i, r;
+          for (i = 0; i < rows.length; i++) {
+            r = rows[i];
+            h += '<div class="req"><div class="req-head"><h3>' + esc(r.name || r.status || '—') + '</h3>' +
+              '<span class="when">' + esc((r.created_at || '').slice(0, 16).replace('T', ' ')) + '</span></div>' +
+              '<dl><dt>' + T('النوع', 'Type') + '</dt><dd>' + esc(r.kind) + '</dd>';
+            if (r.specialty) h += '<br><dt>' + T('التخصص', 'Specialisation') + '</dt><dd>' + esc(r.specialty) + '</dd>';
+            if (r.governorate) h += '<br><dt>' + T('المحافظة', 'Governorate') + '</dt><dd>' + esc(r.governorate) + '</dd>';
+            if (withPhone && r.phone) h += '<br><dt>' + T('التليفون', 'Phone') + '</dt><dd><a href="tel:' + esc(r.phone) + '">' + esc(r.phone) + '</a></dd>';
+            if (r.body) h += '<br><dt>' + T('النص', 'Text') + '</dt><dd>' + esc(r.body) + '</dd>';
+            h += '</dl></div>';
+          }
+          el.innerHTML = h;
+        }, state.adminToken);
+      }
+      api('POST', '/rest/v1/rpc/seru_survey_counts', {}, function (st, d) {
+        if (st === 200 && d) {
+          var row = (d instanceof Array) ? d[0] : d;
+          if (row) counts = row;
+        }
+        var from = new Date();
+        from.setDate(from.getDate() - 29);
+        var iso = from.toISOString().slice(0, 10);
+        api('GET', '/rest/v1/page_views?select=hits&day=gte.' + iso, null, function (st2, rows) {
+          var total = 0, i;
+          if (st2 === 200 && rows) for (i = 0; i < rows.length; i++) total += (rows[i].hits || 0);
+          counts.visits = total;
+          paintSurvey();
+        }, state.adminToken);
+      }, state.adminToken);
+      return;
+    }
     if (state.adminStatus === 'training') {
       /* Requests are insert-only for this admin account, so a status change is a new row:
          kind='training_status', name=<request id>, status=<new|matched|closed|hidden>. */
