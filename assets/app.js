@@ -790,8 +790,47 @@
       }, state.adminToken);
       return;
     }
+    if (state.adminStatus === 'training') {
+      api('GET', '/rest/v1/requests?select=*&kind=eq.training&order=created_at.desc&limit=200', null, function (st, data) {
+        if (st !== 200 || !data) { box.innerHTML = '<div class="empty">' + (T('تعذر تحميل طلبات التدريب.', 'Could not load the training requests.')) + '</div>'; return; }
+        var counts = { 'new': 0, matched: 0, closed: 0 };
+        var i;
+        for (i = 0; i < data.length; i++) {
+          var k = data[i].status || 'new';
+          if (counts[k] === undefined) counts[k] = 0;
+          counts[k]++;
+        }
+        var trLabel = function (v) {
+          if (v === 'matched') return T('تم التوصيل', 'Connected');
+          if (v === 'closed') return T('مغلق', 'Closed');
+          return T('جديد', 'New');
+        };
+        var h = '<p class="small" style="margin:0 0 14px">' + (T('طلبات التدريب', 'Training requests')) + ': ' +
+          T('جديد', 'new') + ' ' + counts['new'] + ' · ' + T('تم التوصيل', 'connected') + ' ' + (counts.matched || 0) + ' · ' + T('مغلق', 'closed') + ' ' + (counts.closed || 0) + '</p>';
+        if (!data.length) { box.innerHTML = h + '<div class="empty">' + (T('مفيش طلبات تدريب لسه.', 'No training requests yet.')) + '</div>'; return; }
+        for (i = 0; i < data.length; i++) {
+          var r = data[i];
+          var stt = r.status || 'new';
+          h += '<div class="req"><div class="req-head"><h3>' + esc(r.name || '—') + '</h3><span class="when">' + esc((r.created_at || '').slice(0, 16).replace('T', ' ')) + '</span></div>';
+          h += '<dl><dt>' + (T('الحالة', 'Status')) + '</dt><dd><span class="badge' + (stt === 'matched' ? ' badge-gold' : '') + '">' + esc(trLabel(stt)) + '</span></dd><br>';
+          h += '<dt>' + (T('التواصل', 'Contact')) + '</dt><dd>' + esc(r.phone || '') + (r.email ? ' / ' + esc(r.email) : '') + '</dd><br>';
+          h += '<dt>' + (T('المحافظة', 'Governorate')) + '</dt><dd>' + esc(govLabel(r.governorate)) + '</dd><br>';
+          h += '<dt>' + (T('التخصص', 'Specialisation')) + '</dt><dd>' + esc(specLabel(r.specialty)) + '</dd><br>';
+          h += '<dt>' + (T('التفاصيل', 'Details')) + '</dt><dd>' + esc(r.body || '') + '</dd></dl>';
+          h += '<div class="actions">';
+          h += '<button class="btn btn-ghost btn-sm" data-tstat="new" data-id="' + esc(r.id) + '">' + T('جديد', 'New') + '</button> ';
+          h += '<button class="btn btn-dark btn-sm" data-tstat="matched" data-id="' + esc(r.id) + '">' + T('تم التوصيل', 'Connected') + '</button> ';
+          h += '<button class="btn btn-ghost btn-sm" data-tstat="closed" data-id="' + esc(r.id) + '">' + T('مغلق', 'Closed') + '</button>';
+          h += '</div></div>';
+        }
+        box.innerHTML = h;
+        var bs = box.querySelectorAll('button[data-tstat]');
+        for (var b = 0; b < bs.length; b++) bs[b].onclick = function () { setTrainingStatus(this.getAttribute('data-id'), this.getAttribute('data-tstat')); };
+      }, state.adminToken);
+      return;
+    }
     if (state.adminStatus === 'requests') {
-      api('GET', '/rest/v1/requests?select=*&order=created_at.desc&limit=100', null, function (st, data) {
+      api('GET', '/rest/v1/requests?select=*&kind=neq.training&order=created_at.desc&limit=100', null, function (st, data) {
         if (st !== 200 || !data) { box.innerHTML = '<div class="empty">' + (T('تعذر تحميل الطلبات.', 'Could not load requests.')) + '</div>'; return; }
         if (!data.length) { box.innerHTML = '<div class="empty">' + (T('مفيش طلبات.', 'No requests.')) + '</div>'; return; }
         var h = '';
@@ -799,7 +838,7 @@
           var r = data[i];
           h += '<div class="req"><div class="req-head"><h3>' + esc(r.name || '—') + '</h3><span class="when">' + esc((r.created_at || '').slice(0, 16).replace('T', ' ')) + '</span></div>';
           h += '<dl><dt>' + (T('النوع', 'Type')) + '</dt><dd>' + esc(r.kind) + '</dd><br>';
-          h += '<dt>' + (T('التواصل', 'Contact')) + '</dt><dd>' + esc(r.phone || '') + '</dd><br>';
+          h += '<dt>' + (T('التواصل', 'Contact')) + '</dt><dd>' + esc(r.phone || '') + (r.email ? ' / ' + esc(r.email) : '') + '</dd><br>';
           h += '<dt>' + (T('التخصص', 'Specialisation')) + '</dt><dd>' + esc(specLabel(r.specialty)) + '</dd><br>';
           h += '<dt>' + (T('المحافظة', 'Governorate')) + '</dt><dd>' + esc(govLabel(r.governorate)) + '</dd><br>';
           h += '<dt>' + (T('الاستعجال', 'Urgency')) + '</dt><dd>' + esc(r.urgency || '') + '</dd><br>';
@@ -870,6 +909,13 @@
     api('PATCH', '/rest/v1/lawyers?id=eq.' + encodeURIComponent(id), { status: status }, function (st) {
       if (st === 204 || st === 200) loadAdmin();
       else alert(state.lang === 'ar' ? 'تعذر تنفيذ الإجراء.' : 'The action failed.');
+    }, state.adminToken);
+  }
+
+  function setTrainingStatus(id, status) {
+    api('PATCH', '/rest/v1/requests?id=eq.' + encodeURIComponent(id), { status: status }, function (st) {
+      if (st === 204 || st === 200 || st === 201) loadAdmin();
+      else alert(state.lang === 'ar' ? 'تعذر تحديث حالة الطلب.' : 'Could not update the request status.');
     }, state.adminToken);
   }
 
@@ -1394,6 +1440,9 @@
     };
     if (saved && saved !== 'ar') applyLang(saved);
   }
+
+  /* shared lists so page scripts (training) use the same vocabulary */
+  window.SERU_LISTS = { specs: SPECS, govs: GOVS, specLabel: specLabel, govLabel: govLabel };
 
   if (document.addEventListener) document.addEventListener('DOMContentLoaded', boot);
   else window.onload = boot;
