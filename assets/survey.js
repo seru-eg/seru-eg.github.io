@@ -1,29 +1,28 @@
-/* SERU — survey page: one question, two buttons, optional reason.
-   Writes to requests (kind=survey_vote / kind=survey_reason), reads only
-   the aggregated counts RPC. ES5 only, no dependencies. */
+/* SERU — survey page: two questions, optional reason, nominations.
+   Writes rows to requests (insert only) and reads aggregated counts
+   through SECURITY DEFINER functions. ES5, no dependencies. */
 (function () {
   'use strict';
 
   var CFG = window.SERU_CONFIG || window.FANAR_CONFIG || {};
   var SB = CFG.supabaseUrl || CFG.supabase_url || '';
   var KEY = CFG.supabaseKey || CFG.supabase_key || CFG.supabaseAnonKey || '';
-  var VOTED = 'seru_survey_voted';
-  var choice = '';
+  var V1 = 'seru_survey_v1', V2 = 'seru_survey_v2';
+  var choice = '', choice2 = '';
 
   function $(id) { return document.getElementById(id); }
   function lang() { return document.documentElement.getAttribute('lang') || 'ar'; }
   function ar() { return lang() === 'ar'; }
-
-  function tr(arText, enText) {
-    if (ar()) return arText;
+  function tr(a, e) {
+    if (ar()) return a;
     var d = (window.SERU_I18N && window.SERU_I18N.dict) || {};
-    return d[arText] || enText;
+    return d[a] || e;
   }
-
   function esc(s) {
     if (s === null || s === undefined) return '';
     return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
+  function trim(s) { return String(s === null || s === undefined ? '' : s).replace(/^\s+|\s+$/g, ''); }
 
   function api(method, path, body, cb) {
     if (!SB || !KEY) { if (cb) cb(0, null); return; }
@@ -49,31 +48,27 @@
     b.innerHTML = text;
   }
 
-  function readVoted() {
-    try { return window.localStorage.getItem(VOTED) || ''; } catch (e) { return ''; }
-  }
-  function writeVoted(v) {
-    try { window.localStorage.setItem(VOTED, v); } catch (e) { }
+  function store(k, v) { try { window.localStorage.setItem(k, v); } catch (e) { } }
+  function read(k) { try { return window.localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+
+  function lock(pair, v) {
+    var y = $(pair === 1 ? 'svYes' : 'svYes2'), n = $(pair === 1 ? 'svNo' : 'svNo2');
+    if (y) { y.disabled = true; if (v === 'yes') y.className = 'sv-btn yes on'; }
+    if (n) { n.disabled = true; if (v === 'no') n.className = 'sv-btn no on'; }
   }
 
-  function lockButtons(v) {
-    var y = $('svYes'), n = $('svNo');
-    if (y) y.disabled = true;
-    if (n) n.disabled = true;
-    if (v === 'yes' && y) y.className = 'sv-btn yes on';
-    if (v === 'no' && n) n.className = 'sv-btn no on';
+  function showReason() {
+    var c = $('svWhyCard');
+    if (c) c.style.display = 'block';
   }
 
-  function sendVote(v) {
-    choice = v;
-    lockButtons(v);
-    writeVoted(v);
-    api('POST', '/rest/v1/requests', {
-      kind: 'survey_vote',
-      status: v,
-      name: '',
-      body: ''
-    }, function (st) {
+  function vote(pair, v) {
+    var kind = pair === 1 ? 'survey_vote' : 'survey_vote2';
+    var key = pair === 1 ? V1 : V2;
+    if (pair === 1) choice = v; else choice2 = v;
+    lock(pair, v);
+    store(key, v);
+    api('POST', '/rest/v1/requests', { kind: kind, status: v, name: '', body: '' }, function (st) {
       if (st >= 200 && st < 300) {
         msg('ok', esc(tr('تم تسجيل صوتك. شكرًا.', 'Your vote is recorded. Thank you.')));
       } else {
@@ -85,26 +80,16 @@
     });
   }
 
-  function showReason() {
-    var c = $('svWhyCard');
-    if (c) c.style.display = 'block';
-  }
-
   function sendReason() {
     var t = $('svWhy');
-    var text = t ? (t.value || '').replace(/^\s+|\s+$/g, '') : '';
+    var text = t ? trim(t.value) : '';
     if (!text) { hideReason(); return; }
     api('POST', '/rest/v1/requests', {
-      kind: 'survey_reason',
-      status: choice || readVoted() || '',
-      name: '',
-      body: text.slice(0, 500)
+      kind: 'survey_reason', status: choice || read(V1) || '',
+      name: '', body: text.slice(0, 500)
     }, function (st) {
-      if (st >= 200 && st < 300) {
-        msg('ok', esc(tr('وصلنا رأيك، شكرًا.', 'We received your view, thank you.')));
-      } else {
-        msg('err', esc(tr('الرأي ماحصلش حفظه. جرّب تاني.', 'Your view was not saved. Please try again.')));
-      }
+      if (st >= 200 && st < 300) msg('ok', esc(tr('وصلنا رأيك، شكرًا.', 'We received your view, thank you.')));
+      else msg('err', esc(tr('الرأي ماحصلش حفظه. جرّب تاني.', 'Your view was not saved. Please try again.')));
       hideReason();
     });
   }
@@ -116,20 +101,17 @@
 
   function sendNom() {
     var n = $('svNomName'), sp = $('svNomSpec'), g = $('svNomGov');
-    var name = n ? (n.value || '').replace(/^\s+|\s+$/g, '') : '';
-    var spec = sp ? (sp.value || '').replace(/^\s+|\s+$/g, '') : '';
-    var gov = g ? (g.value || '').replace(/^\s+|\s+$/g, '') : '';
+    var name = n ? trim(n.value) : '';
     if (!name) {
       msg('err', esc(tr('اكتب اسمك الأول.', 'Write your name first.')));
       if (n) n.focus();
       return;
     }
     api('POST', '/rest/v1/requests', {
-      kind: 'survey_nominee',
-      status: 'new',
+      kind: 'survey_nominee', status: 'new',
       name: name.slice(0, 120),
-      specialty: spec.slice(0, 120),
-      governorate: gov.slice(0, 120),
+      specialty: sp ? trim(sp.value).slice(0, 120) : '',
+      governorate: g ? trim(g.value).slice(0, 120) : '',
       body: ''
     }, function (st) {
       if (st >= 200 && st < 300) {
@@ -145,65 +127,18 @@
     });
   }
 
-  function paintNominees(rows) {
-    var box = $('svCards');
-    if (!box) return;
-    if (!rows || !rows.length) {
-      box.innerHTML = '<p class="sv-empty">' + esc(tr('القائمة بتظهر هنا أول ما يبدأ الترشيح.', 'The list appears here as soon as nominations start.')) + '</p>';
-      return;
-    }
-    var h = '', i;
-    for (i = 0; i < rows.length && i < 60; i++) {
-      var r = rows[i] || {};
-      h += '<div class="sv-person"><b>' + esc(r.name || '') + '</b>' +
-        '<span>' + esc(r.specialty || '') + '</span>' +
-        (r.governorate ? '<i>' + esc(r.governorate) + '</i>' : '') + '</div>';
-    }
-    box.innerHTML = h;
-  }
-
-  function loadNominees() {
-    /* Public list: a SECURITY DEFINER function returns name, specialty and
-       governorate only — never contact details. */
-    api('POST', '/rest/v1/rpc/seru_survey_nominees', {}, function (st, d) {
-      if (st >= 200 && st < 300 && d) paintNominees(d instanceof Array ? d : []);
-    });
-  }
-
-  function paint(yes, no, nom) {
-    var y = $('svYesN'), n = $('svNoN'), p = $('svNomN');
-    if (y) y.textContent = String(yes);
-    if (n) n.textContent = String(no);
-    if (p) p.textContent = String(typeof nom === 'number' ? nom : 0);
-  }
-
-  function loadCounts() {
-    /* Aggregated counts only: a SECURITY DEFINER function returns two integers,
-       no rows and no text. If it is not installed the counters stay at "—". */
-    api('POST', '/rest/v1/rpc/seru_survey_counts', {}, function (st, d) {
-      if (st >= 200 && st < 300 && d) {
-        var row = (d instanceof Array) ? d[0] : d;
-        if (row && (typeof row.yes === 'number' || typeof row.no === 'number')) {
-          paint(row.yes || 0, row.no || 0, row.nominees);
-        }
-      }
-    });
-  }
-
   function sendRec() {
     var n = $('svRecName'), w = $('svRecWhy');
-    var name = n ? (n.value || '').replace(/^\s+|\s+$/g, '') : '';
-    var why = w ? (w.value || '').replace(/^\s+|\s+$/g, '') : '';
+    var name = n ? trim(n.value) : '';
+    var why = w ? trim(w.value) : '';
     if (!name) {
       msg('err', esc(tr('اكتب اسم المحامي الأول.', 'Write the lawyer name first.')));
       if (n) n.focus();
       return;
     }
     api('POST', '/rest/v1/requests', {
-      kind: 'survey_recommend',
-      status: 'new',
-      name: name.slice(0, 120),
-      body: why.slice(0, 500)
+      kind: 'survey_recommend', status: 'new',
+      name: name.slice(0, 120), body: why.slice(0, 500)
     }, function (st) {
       if (st >= 200 && st < 300) {
         msg('ok', esc(tr('وصلنا الترشيح، شكرًا.', 'We received the recommendation, thank you.')));
@@ -215,29 +150,98 @@
     });
   }
 
+  function countTo(el, target) {
+    if (!el) return;
+    var start = 0, steps = 18, i = 0;
+    if (target < 1) { el.textContent = String(target); return; }
+    var timer = setInterval(function () {
+      i++;
+      var v = Math.round((target * i) / steps);
+      el.textContent = String(v);
+      if (i >= steps) { clearInterval(timer); el.textContent = String(target); }
+    }, 24);
+  }
+
+  function paint(yes, no, nom) {
+    countTo($('svYesN'), yes);
+    countTo($('svNoN'), no);
+    countTo($('svNomN'), nom);
+  }
+
+  function loadCounts() {
+    api('POST', '/rest/v1/rpc/seru_survey_counts', {}, function (st, d) {
+      if (st >= 200 && st < 300 && d) {
+        var r = (d instanceof Array) ? d[0] : d;
+        if (r && typeof r.yes === 'number') paint(r.yes || 0, r.no || 0, r.nominees || 0);
+      }
+    });
+  }
+
+  function paintNominees(rows) {
+    var box = $('svCards');
+    if (!box) return;
+    if (!rows || !rows.length) {
+      box.innerHTML = '<p class="sv-empty">' + esc(tr('القائمة بتظهر هنا أول ما يبدأ الترشيح.', 'The list appears here as soon as nominations start.')) + '</p>';
+      return;
+    }
+    var h = '', i, r;
+    for (i = 0; i < rows.length && i < 60; i++) {
+      r = rows[i] || {};
+      h += '<div class="sv-person"><b>' + esc(r.name || '') + '</b>' +
+        '<span>' + esc(r.specialty || '') + '</span>' +
+        (r.governorate ? '<i>' + esc(r.governorate) + '</i>' : '') + '</div>';
+    }
+    box.innerHTML = h;
+  }
+
+  function loadNominees() {
+    api('POST', '/rest/v1/rpc/seru_survey_nominees', {}, function (st, d) {
+      if (st >= 200 && st < 300 && d) paintNominees(d instanceof Array ? d : []);
+    });
+  }
+
+  function rise() {
+    var els = document.querySelectorAll('.sv-rise'), i;
+    for (i = 0; i < els.length; i++) els[i].className += ' in';
+  }
+
   function init() {
     var y = $('svYes'), n = $('svNo');
     if (!y || !n) return;
-    y.onclick = function () { sendVote('yes'); };
-    n.onclick = function () { sendVote('no'); };
-    var s = $('svSend'), k = $('svSkip');
+    y.onclick = function () { vote(1, 'yes'); };
+    n.onclick = function () { vote(1, 'no'); };
+    var y2 = $('svYes2'), n2 = $('svNo2');
+    if (y2) y2.onclick = function () { vote(2, 'yes'); };
+    if (n2) n2.onclick = function () { vote(2, 'no'); };
+    var s = $('svSend'), k = $('svSkip'), ns = $('svNomSend'), rs = $('svRecSend');
     if (s) s.onclick = sendReason;
-    var rs = $('svRecSend');
-    if (rs) rs.onclick = sendRec;
     if (k) k.onclick = hideReason;
-    var v = readVoted();
-    if (v) {
-      lockButtons(v);
-      msg('ok', esc(tr('صوتك مسجل بالفعل من الجهاز ده. شكرًا.', 'Your vote is already recorded from this device. Thank you.')));
-    }
-    var ns = $('svNomSend');
     if (ns) ns.onclick = sendNom;
+    if (rs) rs.onclick = sendRec;
+
+    var v1 = read(V1), v2 = read(V2);
+    if (v1) { lock(1, v1); }
+    if (v2) { lock(2, v2); }
+    if (v1) msg('ok', esc(tr('صوتك مسجل بالفعل من الجهاز ده. شكرًا.', 'Your vote is already recorded from this device. Thank you.')));
+
+    setTimeout(rise, 60);
     loadCounts();
     loadNominees();
-    document.addEventListener('seru:dict', function () {
-      if (choice || readVoted()) return;
-      loadCounts();
-    });
+    var sel = $('langSel');
+    if (sel && window.SERU_I18N) {
+      sel.value = lang();
+      sel.onchange = function () {
+        var code = sel.value;
+        store('seru_lang', code);
+        var load = window.SERU_I18N.load;
+        if (load) {
+          load(code, function (dict) { window.SERU_I18N.apply(code, dict || {}); });
+        } else {
+          window.SERU_I18N.apply(code, window.SERU_I18N.dict || {});
+        }
+        setTimeout(function () { loadCounts(); loadNominees(); }, 120);
+      };
+    }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
