@@ -100,8 +100,14 @@
   }
 
   function sendNom() {
-    var n = $('svNomName'), sp = $('svNomSpec'), g = $('svNomGov');
+    var n = $('svNomName'), sp = $('svNomSpec'), g = $('svNomGov'), ph = $('svNomPhone');
     var name = n ? trim(n.value) : '';
+    var phone = ph ? trim(ph.value) : '';
+    if (!phone) {
+      msg('err', esc(tr('اكتب رقم التليفون.', 'Write the phone number.')));
+      if (ph) ph.focus();
+      return;
+    }
     if (!name) {
       msg('err', esc(tr('اكتب اسمك الأول.', 'Write your name first.')));
       if (n) n.focus();
@@ -112,6 +118,7 @@
       name: name.slice(0, 120),
       specialty: sp ? trim(sp.value).slice(0, 120) : '',
       governorate: g ? trim(g.value).slice(0, 120) : '',
+      phone: phone.slice(0, 24),
       body: ''
     }, function (st) {
       if (st >= 200 && st < 300) {
@@ -119,6 +126,7 @@
         if (n) n.value = '';
         if (sp) sp.value = '';
         if (g) g.value = '';
+        if (ph) ph.value = '';
         loadCounts();
         loadNominees();
       } else {
@@ -128,7 +136,7 @@
   }
 
   function sendRec() {
-    var n = $('svRecName'), w = $('svRecWhy');
+    var n = $('svRecName'), w = $('svRecWhy'), rp = $('svRecPhone');
     var name = n ? trim(n.value) : '';
     var why = w ? trim(w.value) : '';
     if (!name) {
@@ -138,12 +146,13 @@
     }
     api('POST', '/rest/v1/requests', {
       kind: 'survey_recommend', status: 'new',
-      name: name.slice(0, 120), body: why.slice(0, 500)
+      name: name.slice(0, 120), phone: rp ? trim(rp.value).slice(0, 24) : '', body: why.slice(0, 500)
     }, function (st) {
       if (st >= 200 && st < 300) {
         msg('ok', esc(tr('وصلنا الترشيح، شكرًا.', 'We received the recommendation, thank you.')));
         if (n) n.value = '';
         if (w) w.value = '';
+        if (rp) rp.value = '';
       } else {
         msg('err', esc(tr('الترشيح ماحصلش إرساله. جرّب تاني.', 'The recommendation was not sent. Please try again.')));
       }
