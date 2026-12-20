@@ -8,7 +8,8 @@
   var SB = CFG.supabaseUrl || CFG.supabase_url || '';
   var KEY = CFG.supabaseKey || CFG.supabase_key || CFG.supabaseAnonKey || '';
   var V1 = 'seru_survey_v1', V2 = 'seru_survey_v2';
-  var choice = '', choice2 = '';
+  var choice = '', choice2 = '', loadedAt = 0;
+  var MIN_MS = 6000;
 
   function $(id) { return document.getElementById(id); }
   function lang() { return document.documentElement.getAttribute('lang') || 'ar'; }
@@ -84,6 +85,10 @@
     var t = $('svWhy');
     var text = t ? trim(t.value) : '';
     if (!text) { hideReason(); return; }
+    if (new Date().getTime() - loadedAt < MIN_MS) {
+      msg('err', esc(tr('استنى ثانية كمان وجرّب تاني.', 'Wait a moment and try again.')));
+      return;
+    }
     api('POST', '/rest/v1/requests', {
       kind: 'survey_reason', status: choice || read(V1) || '',
       name: '', body: text.slice(0, 500)
@@ -109,14 +114,14 @@
       if (cs) cs.focus();
       return;
     }
-    if (!phone) {
-      msg('err', esc(tr('اكتب رقم التليفون.', 'Write the phone number.')));
-      if (ph) ph.focus();
-      return;
-    }
     if (!name) {
       msg('err', esc(tr('اكتب اسمك الأول.', 'Write your name first.')));
       if (n) n.focus();
+      return;
+    }
+    if ($('svNomSite') && trim($('svNomSite').value)) { return; }
+    if (new Date().getTime() - loadedAt < MIN_MS) {
+      msg('err', esc(tr('استنى ثانية كمان وجرّب تاني.', 'Wait a moment and try again.')));
       return;
     }
     api('POST', '/rest/v1/requests', {
@@ -149,6 +154,11 @@
     if (!name) {
       msg('err', esc(tr('اكتب اسم المحامي الأول.', 'Write the lawyer name first.')));
       if (n) n.focus();
+      return;
+    }
+    if ($('svRecSite') && trim($('svRecSite').value)) { return; }
+    if (new Date().getTime() - loadedAt < MIN_MS) {
+      msg('err', esc(tr('استنى ثانية كمان وجرّب تاني.', 'Wait a moment and try again.')));
       return;
     }
     api('POST', '/rest/v1/requests', {
@@ -221,6 +231,7 @@
   }
 
   function init() {
+    loadedAt = new Date().getTime();
     var y = $('svYes'), n = $('svNo');
     if (!y || !n) return;
     y.onclick = function () { vote(1, 'yes'); };
