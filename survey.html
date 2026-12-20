@@ -18,18 +18,18 @@
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
   :root{
-    --navy:#04101c; --navy2:#0a1f33; --ink:#0b1a28; --gold:#C9A227; --gold2:#E9D48A;
-    --paper:#F6F3EA; --muted:#9FB3C6; --line:rgba(233,212,138,.22);
+    --navy:#04180f; --navy2:#0a2a1e; --ink:#06231a; --gold:#D8B24A; --gold2:#F0D98A;
+    --paper:#F2F5F1; --muted:#A9C2B4; --line:rgba(240,217,138,.24);
   }
   *{box-sizing:border-box}
   html,body{margin:0;padding:0}
   body{
-    font-family:'Tajawal',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
+    font-family:'Almarai',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
     background:var(--navy);
-    background-image:radial-gradient(1200px 600px at 80% -10%,#12324d 0%,rgba(4,16,28,0) 60%),radial-gradient(900px 500px at -10% 20%,#0d2a42 0%,rgba(4,16,28,0) 55%);
+    background-image:radial-gradient(1100px 560px at 85% -12%,#0e3a28 0%,rgba(4,24,15,0) 62%),radial-gradient(900px 480px at -10% 18%,#0b3223 0%,rgba(4,24,15,0) 58%);
     color:#EAF0F6; -webkit-font-smoothing:antialiased;
   }
   a{color:inherit}
@@ -42,7 +42,8 @@
   .sv-brand img{width:38px;height:38px;display:block}
   .sv-brand b{display:block;font-size:17px;line-height:1.2;color:#fff;letter-spacing:.2px}
   .sv-brand i{display:block;font-style:normal;font-size:11px;color:var(--gold2);letter-spacing:2px}
-  .sv-lang{border:1px solid var(--line);background:rgba(255,255,255,.04);color:#EAF0F6;border-radius:10px;padding:8px 10px;font-family:inherit;font-size:13px}
+  .sv-lang{border:1px solid var(--line);background:rgba(255,255,255,.04);color:#F2F5F1;border-radius:10px;padding:8px 10px;font-family:inherit;font-size:13px}
+  .sv-chip{display:inline-block;border:1px solid var(--line);color:var(--gold2);border-radius:999px;padding:6px 12px;font-size:11.5px;letter-spacing:.4px;margin-inline-start:auto;margin-inline-end:8px}
   .sv-tag{text-align:center;color:var(--muted);font-size:13.5px;margin:10px 0 0;line-height:1.8}
   .sv-hero{padding:18px 0 6px;text-align:center}
   .sv-hero h1{font-size:clamp(26px,7vw,40px);line-height:1.35;margin:0 0 10px;color:#fff;font-weight:800}
@@ -107,14 +108,15 @@
     <div class="sv-bar">
       <a class="sv-brand" href="index.html" aria-label="SERU">
         <img src="assets/logo-gold.png" alt="" aria-hidden="true">
-        <span><b data-ar="منصة سرو" data-en="SERU platform">منصة سرو</b><i>SERU</i></span>
+        <span><b data-ar="سرو" data-en="SERU">سرو</b><i>SERU</i></span>
       </a>
+      <span class="sv-chip" data-ar="مبادرة مستقلة" data-en="An independent initiative">مبادرة مستقلة</span>
       <select class="sv-lang" id="langSel" aria-label="Language">
         <option value="ar">العربية</option>
         <option value="en">English</option>
       </select>
     </div>
-    <p class="sv-tag" data-ar="منصة تجمع المحامين والبحارة في مكان واحد، مجانًا." data-en="A platform that brings lawyers and seafarers together in one place, free of charge.">منصة تجمع المحامين والبحارة في مكان واحد، مجانًا.</p>
+    <p class="sv-tag" data-ar="استبيان مستقل عن تطبيق سرو: منصة تجمع المحامين والبحارة في مكان واحد، مجانًا." data-en="A survey independent of the SERU app: a platform that brings lawyers and seafarers together in one place, free of charge.">استبيان مستقل عن تطبيق سرو: منصة تجمع المحامين والبحارة في مكان واحد، مجانًا.</p>
   </div>
 </header>
 
@@ -243,6 +245,5 @@
 <script src="assets/config.js?v=20261220220000"></script>
 <script src="assets/i18n.js?v=20261220220000"></script>
 <script src="assets/survey.js?v=20261220220000"></script>
-<script src="assets/addons/pwa.js?v=20261220220000"></script>
 </body>
 </html>
