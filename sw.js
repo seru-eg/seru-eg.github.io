@@ -4,7 +4,7 @@
    weak connection and shows the last saved copy when offline.
    Bump VERSION when the pages change.
    =========================================================== */
-var VERSION = 'seru-v10-2026-12-20g';
+var VERSION = 'seru-v11-2026-12-20h';
 var SHELL = [
   './',
   'index.html',
