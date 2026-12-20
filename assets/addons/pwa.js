@@ -60,13 +60,23 @@
     }
   }
 
+  function esc2(t) {
+    return String(t === null || t === undefined ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function tr(arText, enText) {
+    if (isAr()) return arText;
+    var d = (window.SERU_I18N && window.SERU_I18N.dict) || {};
+    return d[arText] || enText;
+  }
+
   function offerInstall() {
     if (readRaw(DISMISS) === '1') return;
     var ar = isAr();
-    box('<b>' + (ar ? 'ثبّت سرو على الشاشة الرئيسية' : 'Install SERU on your home screen') + '</b>' +
-      (ar ? 'أيقونة على الشاشة، وتفتح أسرع، والشغل بيكمل لو النت ضعيف.'
-          : 'An icon on the home screen, faster opening, and it keeps working on a weak connection.') +
-      '<button class="go" type="button">' + (ar ? 'ثبّت' : 'Install') + '</button>',
+    box('<b>' + esc2(tr('ثبّت سرو على الشاشة الرئيسية', 'Install SERU on your home screen')) + '</b>' +
+      esc2(tr('أيقونة على الشاشة، وتفتح أسرع، والشغل بيكمل لو النت ضعيف.',
+          'An icon on the home screen, faster opening, and it keeps working on a weak connection.')) +
+      '<button class="go" type="button">' + esc2(tr('ثبّت', 'Install')) + '</button>',
       function () {
         if (!deferred) return;
         deferred.prompt();
@@ -81,8 +91,8 @@
   function iosHint() {
     if (readRaw(DISMISS) === '1') return;
     var ar = isAr();
-    box('<b>' + (ar ? 'ثبّت سرو على الشاشة الرئيسية' : 'Install SERU on your home screen') + '</b>' +
-      (ar ? 'من زر المشاركة في سفاري: «إضافة إلى الشاشة الرئيسية».' : 'In Safari, use Share then “Add to Home Screen”.'));
+    box('<b>' + esc2(tr('ثبّت سرو على الشاشة الرئيسية', 'Install SERU on your home screen')) + '</b>' +
+      esc2(tr('من زر المشاركة في سفاري: «إضافة إلى الشاشة الرئيسية».', 'In Safari, use Share then “Add to Home Screen”.')));
   }
 
   function offlineBanner(on) {
@@ -92,7 +102,7 @@
       el = document.createElement('div');
       el.id = 'seruOffline';
       el.className = 'pwa-off';
-      el.innerHTML = isAr() ? 'مفيش نت دلوقتي — بتتصفح الصفحات المحفوظة على جهازك.' : 'No connection — you are browsing pages saved on your device.';
+      el.innerHTML = esc2(tr('مفيش نت دلوقتي — بتتصفح الصفحات المحفوظة على جهازك.', 'No connection — you are browsing pages saved on your device.'));
       document.body.appendChild(el);
     } else if (el && el.parentNode) {
       el.parentNode.removeChild(el);
