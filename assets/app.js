@@ -165,7 +165,7 @@
     return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
-  function api(method, path, body, cb, token) {
+  function api(method, path, body, cb, token, retried) {
     var x = new XMLHttpRequest();
     x.open(method, SB + path, true);
     x.setRequestHeader('apikey', KEY);
@@ -173,11 +173,50 @@
     if (body !== null && body !== undefined) x.setRequestHeader('Content-Type', 'application/json');
     x.onreadystatechange = function () {
       if (x.readyState !== 4) return;
+      /* an admin token that expired: renew it once, then repeat the call */
+      if (x.status === 401 && token && !retried) {
+        refreshSession(function (ok) {
+          if (ok) api(method, path, body, cb, state.adminToken, true);
+          else cb(x.status, null, x.responseText);
+        });
+        return;
+      }
       var data = null;
       try { data = x.responseText ? JSON.parse(x.responseText) : null; } catch (e) { data = null; }
       cb(x.status, data, x.responseText);
     };
     x.send(body === null || body === undefined ? null : JSON.stringify(body));
+  }
+
+  function saveSession(d) {
+    try {
+      localStorage.setItem('fanar_admin', d.access_token);
+      if (d.refresh_token) localStorage.setItem('fanar_admin_rt', d.refresh_token);
+    } catch (e) {}
+  }
+
+  function clearSession() {
+    try {
+      localStorage.removeItem('fanar_admin');
+      localStorage.removeItem('fanar_admin_rt');
+    } catch (e) {}
+    state.adminToken = null;
+  }
+
+  function refreshSession(cb) {
+    var rt = null;
+    try { rt = localStorage.getItem('fanar_admin_rt'); } catch (e) {}
+    if (!rt) { if (cb) cb(false); return; }
+    api('POST', '/auth/v1/token?grant_type=refresh_token', { refresh_token: rt }, function (st, d) {
+      if (st === 200 && d && d.access_token) {
+        state.adminToken = d.access_token;
+        saveSession(d);
+        if (cb) cb(true);
+      } else {
+        clearSession();
+        if (cb) cb(false);
+      }
+    }, null, true);
   }
 
   function photoUrl(path) {
@@ -687,7 +726,7 @@
     var login = $('loginBtn');
     if (!login) return;
     var t = adminToken();
-    if (t) { state.adminToken = t; showPanel(); }
+    if (t) { state.adminToken = t; showPanel(); refreshSession(); }
     login.onclick = function () {
       var email = $('adminEmail').value, pass = $('adminPass').value;
       if (!email || !pass) return;
@@ -696,7 +735,7 @@
         login.disabled = false;
         if (st === 200 && data && data.access_token) {
           state.adminToken = data.access_token;
-          try { localStorage.setItem('fanar_admin', data.access_token); } catch (e) {}
+          saveSession(data);
           showPanel();
         } else {
           msg($('loginMsg'), 'err', state.lang === 'ar' ? 'البريد أو كلمة السر غير صحيحة.' : 'Wrong email or password.');
@@ -705,8 +744,7 @@
     };
     var lo = $('logoutBtn');
     if (lo) lo.onclick = function () {
-      try { localStorage.removeItem('fanar_admin'); } catch (e) {}
-      state.adminToken = null;
+      clearSession();
       $('panelBox').style.display = 'none';
       $('loginBox').style.display = 'block';
     };
@@ -848,7 +886,7 @@
     }
     if (state.adminStatus === 'requests') {
       api('GET', '/rest/v1/requests?select=*&kind=neq.training&order=created_at.desc&limit=100', null, function (st, data) {
-        if (st !== 200 || !data) { box.innerHTML = '<div class="empty">' + (T('تعذر تحميل الطلبات.', 'Could not load requests.')) + '</div>'; return; }
+        if (st !== 200 || !data) { box.innerHTML = '<div class="empty">' + (T('تعذر تحميل الطلبات. لو الجلسة قديمة سجّل خروج وادخل تاني.', 'Could not load requests. If the session is old, sign out and sign in again.')) + '</div>'; return; }
         if (!data.length) { box.innerHTML = '<div class="empty">' + (T('مفيش طلبات.', 'No requests.')) + '</div>'; return; }
         var h = '';
         for (var i = 0; i < data.length; i++) {
