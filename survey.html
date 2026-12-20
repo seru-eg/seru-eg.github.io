@@ -94,6 +94,8 @@
   .sv-person span{display:block;color:#BFD0DF;font-size:13px;line-height:1.7}
   .sv-person i{display:block;font-style:normal;color:var(--gold2);font-size:12px;margin-top:8px}
   .sv-empty{color:var(--muted);font-size:13.5px;margin:0}
+  .sv-check{display:flex;gap:10px;align-items:flex-start;margin:12px 0 0;color:#DCE7F1;font-size:12.8px;line-height:1.8;cursor:pointer}
+  .sv-check input{margin-top:3px;width:18px;height:18px;flex:none;accent-color:#D8B24A}
   .sv-note-line{color:var(--gold2);font-size:12.6px;line-height:1.8;margin:12px 0 0}
   .sv-fine{color:#8FA3B6;font-size:12px;line-height:1.8;margin:10px 0 0}
   footer.sv-foot{margin:34px 0 0;padding:22px 0 34px;border-top:1px solid var(--line);text-align:center;color:#8FA3B6;font-size:12px;line-height:1.9}
@@ -148,7 +150,7 @@
         <b data-ar="للطالب" data-en="For students">للطالب</b>
         <span data-ar="تدريب وكورسات ومنهج تذاكره، وسجل تقدّم على جهازك." data-en="Training, courses and a syllabus to study, with a progress record on your device.">تدريب وكورسات ومنهج تذاكره، وسجل تقدّم على جهازك.</span>
       </div>
-      <p class="sv-fine" style="text-align:center;margin-top:12px" data-ar="سرو مجانية بالكامل للمحامي وللعميل." data-en="SERU is completely free for the lawyer and for the client.">سرو مجانية بالكامل للمحامي وللعميل.</p>
+      <p class="sv-fine" style="text-align:center;margin-top:12px" data-ar="سرو مجانية بالكامل حاليًا للمحامي وللعميل." data-en="SERU is completely free at present, for the lawyer and for the client.">سرو مجانية بالكامل حاليًا للمحامي وللعميل.</p>
       <p class="sv-fine" style="text-align:center;margin-top:6px" data-ar="وكل التخصصات: مدني، جنائي، تجاري، أحوال شخصية، عمالي، عقاري، ومنازعات بحرية." data-en="And every specialisation: civil, criminal, commercial, family, labour, property, and maritime disputes.">وكل التخصصات: مدني، جنائي، تجاري، أحوال شخصية، عمالي، عقاري، ومنازعات بحرية.</p>
     </section>
 
@@ -212,6 +214,8 @@
       <p class="sv-fine" data-ar="الصورة اختيارية وهنفتحها في خطوة تانية بعد ما نرتب مكان آمن لتخزينها، وتظهر في لوحة الإدارة بس."
          data-en="A photo is optional and comes in a second step once we have a safe place to store it, shown to the admin only.">الصورة اختيارية وهنفتحها في خطوة تانية بعد ما نرتب مكان آمن لتخزينها، وتظهر في لوحة الإدارة بس.</p>
       <p class="sv-note-line" data-ar="رقم تليفونك بيوصلنا احنا بس، مش بينشر على الصفحة." data-en="Your phone number reaches us only; it is never published on the page.">رقم تليفونك بيوصلنا احنا بس، مش بينشر على الصفحة.</p>
+      <label class="sv-check" for="svNomConsent"><input type="checkbox" id="svNomConsent">
+        <span data-ar="أوافق على نشر اسمي وتخصصي ومكتبي وصورتي على الصفحة، وأقدر أطلب إخفاءهم في أي وقت." data-en="I agree to my name, specialisation, office and photo being published on the page, and I can ask for them to be hidden at any time.">أوافق على نشر اسمي وتخصصي ومكتبي وصورتي على الصفحة، وأقدر أطلب إخفاءهم في أي وقت.</span></label>
       <div class="sv-actions">
         <button class="sv-primary" id="svNomSend" type="button" data-ar="سجّل الترشيح" data-en="Submit nomination">سجّل الترشيح</button>
       </div>
@@ -226,10 +230,9 @@
       <h3 data-ar="ترشيح محامي تعرفه" data-en="Recommend a lawyer">ترشيح محامي تعرفه</h3>
       <p data-ar="تعرف محامي شاطر وعايزه ينضم لسرو؟ اكتب اسمه وليه بترشحه. الترشيح منفصل تمامًا عن التصويت، وبيوصل للإدارة بس."
          data-en="Know a good lawyer who should join SERU? Write their name and why. A recommendation is separate from the vote and reaches the admin only.">تعرف محامي شاطر وعايزه ينضم لسرو؟ اكتب اسمه وليه بترشحه. الترشيح منفصل تمامًا عن التصويت، وبيوصل للإدارة بس.</p>
+      <p class="sv-note-line" data-ar="مش محتاج رقمه. ابعتله لينك الاستبيان وهو يرشّح نفسه، أو اكتب اسمه بس." data-en="You do not need their number. Send them the survey link so they nominate themselves, or just write their name.">مش محتاج رقمه. ابعتله لينك الاستبيان وهو يرشّح نفسه، أو اكتب اسمه بس.</p>
       <label class="sv-lbl" for="svRecName" data-ar="اسم المحامي" data-en="Lawyer name">اسم المحامي</label>
       <input type="text" id="svRecName" maxlength="120" autocomplete="off">
-      <label class="sv-lbl" for="svRecPhone" data-ar="رقم تليفونه (لو عندك)" data-en="Their phone number (if you have it)">رقم تليفونه (لو عندك)</label>
-      <input type="tel" id="svRecPhone" maxlength="24" autocomplete="off" inputmode="tel" dir="ltr">
       <label class="sv-lbl" for="svRecWhy" data-ar="ليه بترشحه؟" data-en="Why do you recommend them?">ليه بترشحه؟</label>
       <textarea id="svRecWhy" maxlength="500" data-ph-ar="مثال: محامي شغل وجدع في قضايا الشغل." data-ph-en="Example: solid lawyer in labour cases." placeholder="مثال: محامي شغل وجدع في قضايا الشغل."></textarea>
       <div class="sv-actions">
