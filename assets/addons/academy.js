@@ -1,7 +1,7 @@
 /* ===========================================================
    SERU — أكاديمية سرو (page 11)
    Tracks, lessons, an exam after each lesson, progress and a
-   printable completion certificate. Data lives in academy-data.js.
+   printable progress record. Data lives in academy-data.js.
    =========================================================== */
 (function () {
   'use strict';
@@ -134,12 +134,12 @@
 
     var all = dn === tr.lessons.length && tr.lessons.length > 0;
     h += '<div class="add-panel">';
-    h += '<h3 style="margin-top:0">' + T('شهادة الإتمام', 'Completion certificate') + '</h3>';
+    h += '<h3 style="margin-top:0">' + T('سجل التقدّم', 'Progress record') + '</h3>';
     if (all) {
-      h += '<p>' + T('خلصت كل دروس المسار. تقدر تطلع شهادة إتمام باسمك.', 'You passed every lesson in this track. You can issue a completion certificate in your name.') + '</p>';
-      h += '<a class="btn btn-gold" href="#/certificate/' + A.esc(tr.id) + '">' + T('اطلع الشهادة', 'Issue the certificate') + '</a>';
+      h += '<p>' + T('خلصت كل دروس المسار. تقدر تعرض سجل تقدّم باسمك.', 'You passed every lesson in this track. You can show a progress record in your name.') + '</p>';
+      h += '<a class="btn btn-gold" href="#/certificate/' + A.esc(tr.id) + '">' + T('افتح سجل التقدّم', 'Open the progress record') + '</a>';
     } else {
-      h += '<p class="small">' + T('الشهادة بتفتح بعد النجاح في كل الدروس.', 'The certificate opens after passing every lesson.') + '</p>';
+      h += '<p class="small">' + T('سجل التقدّم بيفتح بعد النجاح في كل الدروس.', 'The progress record opens after passing every lesson.') + '</p>';
     }
     h += '</div>';
     A.$('acTrack').innerHTML = h;
@@ -263,7 +263,7 @@
     window.scrollTo(0, A.$('acResult').offsetTop - 40);
   }
 
-  /* ---------- certificate ---------- */
+  /* ---------- progress record ---------- */
   function viewCert(tid) {
     var tr = trackById(tid);
     if (!tr) { location.hash = '#/'; return; }
@@ -272,10 +272,10 @@
     var s = state();
     var h = '<p><a href="#/' + A.esc(tr.id) + '" data-ar="رجوع للمسار" data-en="Back to the track">&larr; رجوع للمسار</a></p>';
     h += '<div class="add-panel add-noprint">';
-    h += '<h2 style="margin-top:0">' + T('شهادة الإتمام', 'Completion certificate') + '</h2>';
-    h += '<div class="add-field"><label for="certName" data-ar="اكتب اسمك زي ما تحب يطلع على الشهادة" data-en="Type your name as you want it on the certificate">اكتب اسمك زي ما تحب يطلع على الشهادة</label>';
+    h += '<h2 style="margin-top:0">' + T('سجل التقدّم', 'Progress record') + '</h2>';
+    h += '<div class="add-field"><label for="certName" data-ar="اكتب اسمك زي ما تحب يظهر في سجل التقدّم" data-en="Type your name as you want it in the progress record">اكتب اسمك زي ما تحب يظهر في سجل التقدّم</label>';
     h += '<input type="text" id="certName" class="add-input" maxlength="60" value="' + A.esc(s.name || '') + '"></div>';
-    h += '<button class="btn btn-gold" type="button" id="certMake">' + T('اعرض الشهادة', 'Show the certificate') + '</button> ';
+    h += '<button class="btn btn-gold" type="button" id="certMake">' + T('اعرض سجل التقدّم', 'Show the progress record') + '</button> ';
     h += '<button class="btn btn-dark" type="button" id="certPrint">' + T('اطبع / احفظ PDF', 'Print / save as PDF') + '</button>';
     h += '<div class="add-msg" id="certMsg"></div>';
     h += '</div>';
@@ -308,19 +308,19 @@
     h += '<div class="cert-sheet" id="certPrintArea">';
     h += '<div class="cert-top"><img src="assets/logo-gold.png" width="54" height="54" alt=""><span class="cert-brand">سرو · SERU</span></div>';
     h += '<p class="cert-kicker" data-ar="منصة سرو للخدمات القانونية" data-en="SERU legal platform">منصة سرو للخدمات القانونية</p>';
-    h += '<h2 class="cert-title" data-ar="شهادة إتمام تدريب" data-en="Certificate of training completion">شهادة إتمام تدريب</h2>';
-    h += '<p class="cert-line" data-ar="تشهد منصة سرو بأن" data-en="SERU certifies that">تشهد منصة سرو بأن</p>';
+    h += '<h2 class="cert-title" data-ar="سجل تقدّم — كورس مجاني" data-en="Progress record — free course">سجل تقدّم — كورس مجاني</h2>';
+    h += '<p class="cert-line" data-ar="سجل تقدّم على منصة سرو باسم" data-en="A progress record on SERU for">تشهد منصة سرو بأن</p>';
     h += '<p class="cert-name">' + A.esc(name) + '</p>';
-    h += '<p class="cert-line" data-ar="أتمّ بنجاح مسار" data-en="has successfully completed the track">أتمّ بنجاح مسار</p>';
+    h += '<p class="cert-line" data-ar="في مسار" data-en="in the track">أتمّ بنجاح مسار</p>';
     h += '<p class="cert-track" data-ar="' + A.esc(tr.title_ar) + '" data-en="' + A.esc(tr.title_en) + '">' + A.esc(tr.title_ar) + '</p>';
     h += '<p class="cert-line" data-ar="' + A.esc('عدد الدروس: ' + tr.lessons.length + ' · الساعات التقديرية: ' + tr.hours) + '" data-en="' + A.esc('Lessons: ' + tr.lessons.length + ' · Estimated hours: ' + tr.hours) + '">' + A.esc('عدد الدروس: ' + tr.lessons.length + ' · الساعات التقديرية: ' + tr.hours) + '</p>';
     h += '<p class="cert-line">' + A.esc(A.fmtDate(today)) + ' · <span class="add-mono">' + A.esc(serial) + '</span></p>';
     h += '<div class="cert-note">';
-    h += '<p data-ar="شهادة إتمام تدريب من منصة سرو، بتثبت إن صاحب الاسم عدّى دروس المسار وامتحاناته على المنصة." data-en="A training completion certificate from the SERU platform, showing that the named person passed the track’s lessons and exams on the platform.">شهادة إتمام تدريب من منصة سرو، بتثبت إن صاحب الاسم عدّى دروس المسار وامتحاناته على المنصة.</p>';
-    h += '<p data-ar="مش شهادة معتمدة من أي جهة رسمية، ومش بديل عن أي مؤهل دراسي أو ترخيص مهني، ومش تصريح بمزاولة المهنة." data-en="It is not accredited by any official body, not a substitute for any academic qualification or professional licence, and not a permit to practise.">مش شهادة معتمدة من أي جهة رسمية، ومش بديل عن أي مؤهل دراسي أو ترخيص مهني، ومش تصريح بمزاولة المهنة.</p>';
-    h += '<p data-ar="الاسم مكتوب بواسطة الطالب، وسرو مش بتراجع هوية صاحب الشهادة." data-en="The name is typed by the student; SERU does not verify the identity of the certificate holder.">الاسم مكتوب بواسطة الطالب، وسرو مش بتراجع هوية صاحب الشهادة.</p>';
+    h += '<p data-ar="سجل تقدّم لكورس مجاني على منصة سرو، بيوضح الدروس والامتحانات اللي عدّاها صاحب الاسم على المنصة." data-en="A progress record for a free SERU course, showing the lessons and exams the named person passed on the platform.">سجل تقدّم لكورس مجاني على منصة سرو، بيوضح الدروس والامتحانات اللي عدّاها صاحب الاسم على المنصة.</p>';
+    h += '<p data-ar="سرو نطاق تدريبي مجاني على المنصة — كورسات ومنهج بتذاكره — مش جهة اعتماد ومش بتدي شهادات، والكورسات مش بديل عن الدراسة أو أي تدريب رسمي." data-en="SERU is a free training space on the platform — courses and a syllabus to study — not an accreditation body and it does not issue certificates; the courses are not a substitute for study or any official training.">سرو نطاق تدريبي مجاني على المنصة — كورسات ومنهج بتذاكره — مش جهة اعتماد ومش بتدي شهادات، والكورسات مش بديل عن الدراسة أو أي تدريب رسمي.</p>';
+    h += '<p data-ar="الاسم مكتوب بواسطة الطالب، وسرو مش بتراجع هويته." data-en="The name is typed by the student; SERU does not verify their identity.">الاسم مكتوب بواسطة الطالب، وسرو مش بتراجع هويته.</p>';
     h += '</div>';
-    h += '<div class="cert-foot"><span data-ar="sERU-eg.github.io" data-en="seru-eg.github.io">seru-eg.github.io</span><span class="add-mono">' + A.esc(serial) + '</span></div>';
+    h += '<div class="cert-foot"><span data-ar="seru-eg.github.io" data-en="seru-eg.github.io">seru-eg.github.io</span><span class="add-mono">' + A.esc(serial) + '</span></div>';
     h += '</div>';
     A.$('certSheet').innerHTML = h;
     A.relang();
@@ -489,7 +489,7 @@
       return;
     }
     if (A.qs('demo') === '1') {
-      /* عرض تجريبي: يسجل كل الدروس كأنها ناجحة عشان الشهادة تبان */
+      /* عرض تجريبي: يسجل كل الدروس كأنها ناجحة عشان سجل التقدّم يبان */
       var s0 = state();
       var t0 = data().tracks[0];
       if (t0) {
