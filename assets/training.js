@@ -26,6 +26,12 @@
   }
   function lists() { return window.SERU_LISTS || { specs: [], govs: [] }; }
 
+  function L(arText, enText) {
+    if (ar()) return arText;
+    var d = (window.SERU_I18N && window.SERU_I18N.dict) || {};
+    return d[arText] || enText;
+  }
+
   function msg(kind, text) {
     var b = $('trMsg');
     if (!b) return;
@@ -38,27 +44,27 @@
 
     var yr = $('trYear');
     if (yr) {
-      var y = '<option value="">' + (A ? 'اختر السنة' : 'Choose the year') + '</option>';
-      for (i = 0; i < YEARS.length; i++) y += '<option value="' + YEARS[i][0] + '">' + esc(A ? YEARS[i][1] : YEARS[i][2]) + '</option>';
+      var y = '<option value="">' + esc(L('اختر السنة', 'Choose the year')) + '</option>';
+      for (i = 0; i < YEARS.length; i++) y += '<option value="' + YEARS[i][0] + '">' + esc(L(YEARS[i][1], YEARS[i][2])) + '</option>';
       yr.innerHTML = y;
     }
 
     var gv = $('trGov');
     if (gv) {
-      var g = '<option value="">' + (A ? 'اختر المحافظة' : 'Choose the governorate') + '</option>';
+      var g = '<option value="">' + esc(L('اختر المحافظة', 'Choose the governorate')) + '</option>';
       var govs = L.govs || [];
       for (i = 0; i < govs.length; i++) {
         if (govs[i][3] && govs[i][3] !== 'EG') continue;
-        g += '<option value="' + esc(govs[i][0]) + '">' + esc(A ? govs[i][1] : govs[i][2]) + '</option>';
+        g += '<option value="' + esc(govs[i][0]) + '">' + esc(L(govs[i][1], govs[i][2])) + '</option>';
       }
       gv.innerHTML = g;
     }
 
     var sp = $('trSpec');
     if (sp) {
-      var s = '<option value="">' + (A ? 'مش متأكد' : 'Not sure yet') + '</option>';
+      var s = '<option value="">' + esc(L('مش متأكد', 'Not sure yet')) + '</option>';
       var specs = L.specs || [];
-      for (i = 0; i < specs.length; i++) s += '<option value="' + esc(specs[i].k) + '">' + esc(A ? specs[i].ar : specs[i].en) + '</option>';
+      for (i = 0; i < specs.length; i++) s += '<option value="' + esc(specs[i].k) + '">' + esc(L(specs[i].ar, specs[i].en)) + '</option>';
       sp.innerHTML = s;
     }
   }
