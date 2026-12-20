@@ -791,36 +791,47 @@
       return;
     }
     if (state.adminStatus === 'training') {
-      api('GET', '/rest/v1/requests?select=*&kind=eq.training&order=created_at.desc&limit=200', null, function (st, data) {
+      /* Requests are insert-only for this admin account, so a status change is a new row:
+         kind='training_status', name=<request id>, status=<new|matched|closed|hidden>. */
+      api('GET', '/rest/v1/requests?select=*&kind=in.(training,training_status)&order=created_at.asc&limit=500', null, function (st, data) {
         if (st !== 200 || !data) { box.innerHTML = '<div class="empty">' + (T('تعذر تحميل طلبات التدريب.', 'Could not load the training requests.')) + '</div>'; return; }
-        var counts = { 'new': 0, matched: 0, closed: 0 };
-        var i;
+        var apps = [], marks = {}, i, r;
         for (i = 0; i < data.length; i++) {
-          var k = data[i].status || 'new';
-          if (counts[k] === undefined) counts[k] = 0;
-          counts[k]++;
+          r = data[i];
+          if (r.kind === 'training') apps.push(r);
+          else if (r.kind === 'training_status' && r.name) marks[r.name] = r.status || '';
         }
         var trLabel = function (v) {
           if (v === 'matched') return T('تم التوصيل', 'Connected');
           if (v === 'closed') return T('مغلق', 'Closed');
+          if (v === 'hidden') return T('مخفي', 'Hidden');
           return T('جديد', 'New');
         };
+        var counts = { 'new': 0, matched: 0, closed: 0 };
+        var shown = [], k;
+        for (i = 0; i < apps.length; i++) {
+          k = marks[apps[i].id] || 'new';
+          if (k === 'hidden') continue;
+          shown.push({ r: apps[i], k: k });
+          if (counts[k] === undefined) counts[k] = 0;
+          counts[k]++;
+        }
         var h = '<p class="small" style="margin:0 0 14px">' + (T('طلبات التدريب', 'Training requests')) + ': ' +
-          T('جديد', 'new') + ' ' + counts['new'] + ' · ' + T('تم التوصيل', 'connected') + ' ' + (counts.matched || 0) + ' · ' + T('مغلق', 'closed') + ' ' + (counts.closed || 0) + '</p>';
-        if (!data.length) { box.innerHTML = h + '<div class="empty">' + (T('مفيش طلبات تدريب لسه.', 'No training requests yet.')) + '</div>'; return; }
-        for (i = 0; i < data.length; i++) {
-          var r = data[i];
-          var stt = r.status || 'new';
-          h += '<div class="req"><div class="req-head"><h3>' + esc(r.name || '—') + '</h3><span class="when">' + esc((r.created_at || '').slice(0, 16).replace('T', ' ')) + '</span></div>';
+          T('جديد', 'new') + ' ' + (counts['new'] || 0) + ' · ' + T('تم التوصيل', 'connected') + ' ' + (counts.matched || 0) + ' · ' + T('مغلق', 'closed') + ' ' + (counts.closed || 0) + '</p>';
+        if (!shown.length) { box.innerHTML = h + '<div class="empty">' + (T('مفيش طلبات تدريب لسه.', 'No training requests yet.')) + '</div>'; return; }
+        for (i = 0; i < shown.length; i++) {
+          var rr = shown[i].r, stt = shown[i].k;
+          h += '<div class="req"><div class="req-head"><h3>' + esc(rr.name || '—') + '</h3><span class="when">' + esc((rr.created_at || '').slice(0, 16).replace('T', ' ')) + '</span></div>';
           h += '<dl><dt>' + (T('الحالة', 'Status')) + '</dt><dd><span class="badge' + (stt === 'matched' ? ' badge-gold' : '') + '">' + esc(trLabel(stt)) + '</span></dd><br>';
-          h += '<dt>' + (T('التواصل', 'Contact')) + '</dt><dd>' + esc(r.phone || '') + (r.email ? ' / ' + esc(r.email) : '') + '</dd><br>';
-          h += '<dt>' + (T('المحافظة', 'Governorate')) + '</dt><dd>' + esc(govLabel(r.governorate)) + '</dd><br>';
-          h += '<dt>' + (T('التخصص', 'Specialisation')) + '</dt><dd>' + esc(specLabel(r.specialty)) + '</dd><br>';
-          h += '<dt>' + (T('التفاصيل', 'Details')) + '</dt><dd>' + esc(r.body || '') + '</dd></dl>';
+          h += '<dt>' + (T('التواصل', 'Contact')) + '</dt><dd>' + esc(rr.phone || '') + (rr.email ? ' / ' + esc(rr.email) : '') + '</dd><br>';
+          h += '<dt>' + (T('المحافظة', 'Governorate')) + '</dt><dd>' + esc(govLabel(rr.governorate)) + '</dd><br>';
+          h += '<dt>' + (T('التخصص', 'Specialisation')) + '</dt><dd>' + esc(specLabel(rr.specialty)) + '</dd><br>';
+          h += '<dt>' + (T('التفاصيل', 'Details')) + '</dt><dd>' + esc(rr.body || '') + '</dd></dl>';
           h += '<div class="actions">';
-          h += '<button class="btn btn-ghost btn-sm" data-tstat="new" data-id="' + esc(r.id) + '">' + T('جديد', 'New') + '</button> ';
-          h += '<button class="btn btn-dark btn-sm" data-tstat="matched" data-id="' + esc(r.id) + '">' + T('تم التوصيل', 'Connected') + '</button> ';
-          h += '<button class="btn btn-ghost btn-sm" data-tstat="closed" data-id="' + esc(r.id) + '">' + T('مغلق', 'Closed') + '</button>';
+          h += '<button class="btn btn-ghost btn-sm" data-tstat="new" data-id="' + esc(rr.id) + '">' + T('جديد', 'New') + '</button> ';
+          h += '<button class="btn btn-dark btn-sm" data-tstat="matched" data-id="' + esc(rr.id) + '">' + T('تم التوصيل', 'Connected') + '</button> ';
+          h += '<button class="btn btn-ghost btn-sm" data-tstat="closed" data-id="' + esc(rr.id) + '">' + T('مغلق', 'Closed') + '</button> ';
+          h += '<button class="btn btn-ghost btn-sm" data-tstat="hidden" data-id="' + esc(rr.id) + '">' + T('إخفاء', 'Hide') + '</button>';
           h += '</div></div>';
         }
         box.innerHTML = h;
@@ -913,8 +924,8 @@
   }
 
   function setTrainingStatus(id, status) {
-    api('PATCH', '/rest/v1/requests?id=eq.' + encodeURIComponent(id), { status: status }, function (st) {
-      if (st === 204 || st === 200 || st === 201) loadAdmin();
+    api('POST', '/rest/v1/requests', { kind: 'training_status', name: id, status: status }, function (st) {
+      if (st === 201 || st === 200 || st === 204) loadAdmin();
       else alert(state.lang === 'ar' ? 'تعذر تحديث حالة الطلب.' : 'Could not update the request status.');
     }, state.adminToken);
   }
