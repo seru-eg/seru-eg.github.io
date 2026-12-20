@@ -114,14 +114,67 @@
     if (c) c.style.display = 'none';
   }
 
-  function paint(yes, no) {
-    var y = $('svYesN'), n = $('svNoN'), p = $('svPct');
+  function sendNom() {
+    var n = $('svNomName'), sp = $('svNomSpec'), g = $('svNomGov');
+    var name = n ? (n.value || '').replace(/^\s+|\s+$/g, '') : '';
+    var spec = sp ? (sp.value || '').replace(/^\s+|\s+$/g, '') : '';
+    var gov = g ? (g.value || '').replace(/^\s+|\s+$/g, '') : '';
+    if (!name) {
+      msg('err', esc(tr('اكتب اسمك الأول.', 'Write your name first.')));
+      if (n) n.focus();
+      return;
+    }
+    api('POST', '/rest/v1/requests', {
+      kind: 'survey_nominee',
+      status: 'new',
+      name: name.slice(0, 120),
+      specialty: spec.slice(0, 120),
+      governorate: gov.slice(0, 120),
+      body: ''
+    }, function (st) {
+      if (st >= 200 && st < 300) {
+        msg('ok', esc(tr('وصلنا ترشيحك، شكرًا.', 'We received your nomination, thank you.')));
+        if (n) n.value = '';
+        if (sp) sp.value = '';
+        if (g) g.value = '';
+        loadCounts();
+        loadNominees();
+      } else {
+        msg('err', esc(tr('الترشيح ماحصلش إرساله. جرّب تاني.', 'The nomination was not sent. Please try again.')));
+      }
+    });
+  }
+
+  function paintNominees(rows) {
+    var box = $('svCards');
+    if (!box) return;
+    if (!rows || !rows.length) {
+      box.innerHTML = '<p class="sv-empty">' + esc(tr('القائمة بتظهر هنا أول ما يبدأ الترشيح.', 'The list appears here as soon as nominations start.')) + '</p>';
+      return;
+    }
+    var h = '', i;
+    for (i = 0; i < rows.length && i < 60; i++) {
+      var r = rows[i] || {};
+      h += '<div class="sv-person"><b>' + esc(r.name || '') + '</b>' +
+        '<span>' + esc(r.specialty || '') + '</span>' +
+        (r.governorate ? '<i>' + esc(r.governorate) + '</i>' : '') + '</div>';
+    }
+    box.innerHTML = h;
+  }
+
+  function loadNominees() {
+    /* Public list: a SECURITY DEFINER function returns name, specialty and
+       governorate only — never contact details. */
+    api('POST', '/rest/v1/rpc/seru_survey_nominees', {}, function (st, d) {
+      if (st >= 200 && st < 300 && d) paintNominees(d instanceof Array ? d : []);
+    });
+  }
+
+  function paint(yes, no, nom) {
+    var y = $('svYesN'), n = $('svNoN'), p = $('svNomN');
     if (y) y.textContent = String(yes);
     if (n) n.textContent = String(no);
-    if (p) {
-      var tot = yes + no;
-      p.textContent = tot ? (Math.round((yes / tot) * 1000) / 10) + '%' : '—';
-    }
+    if (p) p.textContent = String(typeof nom === 'number' ? nom : 0);
   }
 
   function loadCounts() {
@@ -131,7 +184,7 @@
       if (st >= 200 && st < 300 && d) {
         var row = (d instanceof Array) ? d[0] : d;
         if (row && (typeof row.yes === 'number' || typeof row.no === 'number')) {
-          paint(row.yes || 0, row.no || 0);
+          paint(row.yes || 0, row.no || 0, row.nominees);
         }
       }
     });
@@ -177,7 +230,10 @@
       lockButtons(v);
       msg('ok', esc(tr('صوتك مسجل بالفعل من الجهاز ده. شكرًا.', 'Your vote is already recorded from this device. Thank you.')));
     }
+    var ns = $('svNomSend');
+    if (ns) ns.onclick = sendNom;
     loadCounts();
+    loadNominees();
     document.addEventListener('seru:dict', function () {
       if (choice || readVoted()) return;
       loadCounts();
