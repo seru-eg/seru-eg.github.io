@@ -1040,14 +1040,14 @@
 
     var roles = [
       { key: 'flag', code: flagCode, title: T('دولة العلم', 'Flag state'), where: countryName(flagCode),
-        text: (state.lang === 'ar') ? 'سلطة العلم البحري في ' + countryName(flagCode) + '، والقضاء المختص هناك لو العقد أو القانون بيسمح بكده.'
-                 : 'The maritime administration of ' + countryName(flagCode) + ', and the competent courts there where the contract or the law allows it.' },
+        text: T('سلطة العلم البحري والقضاء المختص هناك، لو العقد أو القانون بيسمح بكده.',
+                'The maritime administration of the flag state and the competent courts there, where the contract or the law allows it.') },
       { key: 'port', code: portCountry, title: T('دولة الميناء', 'Port state'), where: portName + (portCountry ? ' — ' + countryName(portCountry) : ''),
-        text: (state.lang === 'ar') ? 'سلطات الميناء وتفتيش العمل البحري في ' + portName + '، والقضاء المحلي، وتقدر تقدم شكوى هناك.'
-                 : 'The port authorities and maritime labour inspection at ' + portName + ', the local courts, and you can lodge a complaint there.' },
+        text: T('سلطات الميناء وتفتيش العمل البحري والقضاء المحلي، وتقدر تقدم شكوى هناك.',
+                'The port authorities, the maritime labour inspection and the local courts, and you can lodge a complaint there.') },
       { key: 'owner', code: ownerCode, title: T('بلد المالك أو المشغّل', 'Owner / operator country'), where: countryName(ownerCode),
-        text: (state.lang === 'ar') ? 'قضاء موطن المالك أو المشغّل في ' + countryName(ownerCode) + '، والتحكيم لو العقد فيه شرط تحكيم.'
-                 : 'The courts of the owner or operator in ' + countryName(ownerCode) + ', and arbitration where the contract has an arbitration clause.' }
+        text: T('قضاء موطن المالك أو المشغّل، والتحكيم لو العقد فيه شرط تحكيم.',
+                'The courts of the owner or operator, and arbitration where the contract has an arbitration clause.') }
     ];
 
     var got = 0;
@@ -1076,7 +1076,7 @@
       }
       h += '</div>';
 
-      var t = ASSESS[caseType] ? ASSESS[caseType][state.lang] : null;
+      var t = ASSESS[caseType] ? (ASSESS[caseType][state.lang] || ASSESS[caseType].en) : null;
       if (t) {
         h += '<div class="panel"><h2 style="margin-top:0">' + (T('المستندات المطلوبة', 'Documents required')) + '</h2><ul>';
         for (var d = 0; d < t.docs.length; d++) h += '<li>' + esc(t.docs[d]) + '</li>';
@@ -1084,18 +1084,17 @@
       }
 
       h += '<div class="panel"><h2 style="margin-top:0">' + (T('ترتيب الخطوات', 'Order of the steps')) + '</h2><ol>';
-      var steps = (state.lang === 'ar') ? [
-        'وثّق الواقعة فورًا: صور، تقرير الحادث، بيانات الشهود، وأي مراسلة مع الشركة.',
-        'جمّع المستندات الأساسية: العقد، كتاب البحار، جواز السفر، وإثبات الأجر.',
-        'اقرا شرط القانون والتحكيم في العقد عشان تحدد الجهة الأنسب.',
-        'كلّم محامي في البلد الأنسب (العلم أو الميناء أو موطن المالك) واتفق على الأتعاب معاه مباشرة.',
-        'ابعت مطالبة مكتوبة للشركة أو المالك واحتفظ بنسخة وتاريخ الإرسال.'
-      ] : [
-        'Document the event immediately: photos, the accident report, witness details and any correspondence with the company.',
-        'Collect the core documents: the contract, the seaman\u2019s book, the passport and proof of wage.',
-        'Read the law and arbitration clause in the contract to identify the most suitable forum.',
-        'Speak to a lawyer in the most suitable country (flag, port or the owner\u2019s home) and agree the fee with them directly.',
-        'Send a written demand to the company or the owner and keep a copy with the date it was sent.'
+      var steps = [
+        T('وثّق الواقعة فورًا: صور، تقرير الحادث، بيانات الشهود، وأي مراسلة مع الشركة.',
+          'Document the event immediately: photos, the accident report, witness details and any correspondence with the company.'),
+        T('جمّع المستندات الأساسية: العقد، كتاب البحار، جواز السفر، وإثبات الأجر.',
+          'Collect the core documents: the contract, the seaman\u2019s book, the passport and proof of wage.'),
+        T('اقرا شرط القانون والتحكيم في العقد عشان تحدد الجهة الأنسب.',
+          'Read the law and arbitration clause in the contract to identify the most suitable forum.'),
+        T('كلّم محامي في البلد الأنسب (العلم أو الميناء أو موطن المالك) واتفق على الأتعاب معاه مباشرة.',
+          'Speak to a lawyer in the most suitable country (flag, port or the owner\u2019s home) and agree the fee with them directly.'),
+        T('ابعت مطالبة مكتوبة للشركة أو المالك واحتفظ بنسخة وتاريخ الإرسال.',
+          'Send a written demand to the company or the owner and keep a copy with the date it was sent.')
       ];
       for (var st = 0; st < steps.length; st++) h += '<li>' + esc(steps[st]) + '</li>';
       h += '</ol></div>';
