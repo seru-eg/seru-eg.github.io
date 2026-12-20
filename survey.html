@@ -94,6 +94,7 @@
   .sv-person span{display:block;color:#BFD0DF;font-size:13px;line-height:1.7}
   .sv-person i{display:block;font-style:normal;color:var(--gold2);font-size:12px;margin-top:8px}
   .sv-empty{color:var(--muted);font-size:13.5px;margin:0}
+  .sv-note-line{color:var(--gold2);font-size:12.6px;line-height:1.8;margin:12px 0 0}
   .sv-fine{color:#8FA3B6;font-size:12px;line-height:1.8;margin:10px 0 0}
   footer.sv-foot{margin:34px 0 0;padding:22px 0 34px;border-top:1px solid var(--line);text-align:center;color:#8FA3B6;font-size:12px;line-height:1.9}
   footer.sv-foot p{margin:0 auto 6px;max-width:720px}
@@ -206,8 +207,11 @@
       <input type="text" id="svNomSpec" maxlength="120" autocomplete="off">
       <label class="sv-lbl" for="svNomGov" data-ar="المحافظة / المكتب" data-en="Governorate / office">المحافظة / المكتب</label>
       <input type="text" id="svNomGov" maxlength="120" autocomplete="off">
+      <label class="sv-lbl" for="svNomPhone" data-ar="رقم التليفون" data-en="Phone number">رقم التليفون</label>
+      <input type="tel" id="svNomPhone" maxlength="24" autocomplete="off" inputmode="tel" dir="ltr">
       <p class="sv-fine" data-ar="الصورة اختيارية وهنفتحها في خطوة تانية بعد ما نرتب مكان آمن لتخزينها، وتظهر في لوحة الإدارة بس."
          data-en="A photo is optional and comes in a second step once we have a safe place to store it, shown to the admin only.">الصورة اختيارية وهنفتحها في خطوة تانية بعد ما نرتب مكان آمن لتخزينها، وتظهر في لوحة الإدارة بس.</p>
+      <p class="sv-note-line" data-ar="رقم تليفونك بيوصلنا احنا بس، مش بينشر على الصفحة." data-en="Your phone number reaches us only; it is never published on the page.">رقم تليفونك بيوصلنا احنا بس، مش بينشر على الصفحة.</p>
       <div class="sv-actions">
         <button class="sv-primary" id="svNomSend" type="button" data-ar="سجّل الترشيح" data-en="Submit nomination">سجّل الترشيح</button>
       </div>
@@ -224,6 +228,8 @@
          data-en="Know a good lawyer who should join SERU? Write their name and why. A recommendation is separate from the vote and reaches the admin only.">تعرف محامي شاطر وعايزه ينضم لسرو؟ اكتب اسمه وليه بترشحه. الترشيح منفصل تمامًا عن التصويت، وبيوصل للإدارة بس.</p>
       <label class="sv-lbl" for="svRecName" data-ar="اسم المحامي" data-en="Lawyer name">اسم المحامي</label>
       <input type="text" id="svRecName" maxlength="120" autocomplete="off">
+      <label class="sv-lbl" for="svRecPhone" data-ar="رقم تليفونه (لو عندك)" data-en="Their phone number (if you have it)">رقم تليفونه (لو عندك)</label>
+      <input type="tel" id="svRecPhone" maxlength="24" autocomplete="off" inputmode="tel" dir="ltr">
       <label class="sv-lbl" for="svRecWhy" data-ar="ليه بترشحه؟" data-en="Why do you recommend them?">ليه بترشحه؟</label>
       <textarea id="svRecWhy" maxlength="500" data-ph-ar="مثال: محامي شغل وجدع في قضايا الشغل." data-ph-en="Example: solid lawyer in labour cases." placeholder="مثال: محامي شغل وجدع في قضايا الشغل."></textarea>
       <div class="sv-actions">
