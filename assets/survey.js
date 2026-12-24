@@ -254,8 +254,16 @@
     loadCounts();
     loadNominees();
     var sel = $('langSel');
+    var savedLang = read('seru_lang');
+    if (savedLang && savedLang !== 'ar' && window.SERU_I18N && window.SERU_I18N.load) {
+      window.SERU_I18N.load(savedLang, function (dict) {
+        window.SERU_I18N.apply(savedLang, dict || {});
+        if (sel) sel.value = savedLang;
+        setTimeout(function () { loadCounts(); loadNominees(); }, 120);
+      });
+    }
     if (sel && window.SERU_I18N) {
-      sel.value = lang();
+      sel.value = savedLang || lang();
       sel.onchange = function () {
         var code = sel.value;
         store('seru_lang', code);
