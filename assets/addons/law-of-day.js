@@ -83,13 +83,44 @@
     if (A && A.relang) A.relang();
   }
 
+  var DATECOLS = ['day', 'tip_date', 'date', 'publish_date', 'created_at'];
+  var dateCol = null;
+
+  function resolveDateCol(cb) {
+    if (dateCol) { cb(dateCol); return; }
+    var i = 0;
+    function next() {
+      if (i >= DATECOLS.length) { cb(null); return; }
+      var c = DATECOLS[i++];
+      A.api('GET', '/rest/v1/daily_tips?select=' + c + '&limit=1', null, function (st) {
+        if (st === 200) { dateCol = c; cb(c); } else next();
+      });
+    }
+    next();
+  }
+
+  function stampDate(tip, col) {
+    var v = (tip && (tip[col] || tip.day || tip.created_at)) || '';
+    return String(v).slice(0, 10);
+  }
+
   function fetchTip(cb) {
     if (!A || !A.configured) { cb(null); return; }
-    A.api('GET', '/rest/v1/daily_tips?select=day,title_ar,title_en,body_ar,body_en&active=eq.true&day=lte.' +
-      todayISO() + '&order=day.desc&limit=1', null, function (st, d) {
-        if (st === 200 && d && d.length && d[0].body_ar) { d[0].src = 'db'; cb(d[0]); }
-        else cb(null);
+    resolveDateCol(function (col) {
+      if (!col) { cb(null); return; }
+      var q = '/rest/v1/daily_tips?select=' + col + ',title_ar,title_en,body_ar,body_en&active=eq.true&';
+      q += col === 'created_at'
+        ? 'created_at=lte.' + encodeURIComponent(new Date().toISOString())
+        : col + '=lte.' + todayISO();
+      q += '&order=' + col + '.desc&limit=1';
+      A.api('GET', q, null, function (st, d) {
+        if (st === 200 && d && d.length && d[0].body_ar) {
+          d[0].day = stampDate(d[0], col);
+          d[0].src = 'db';
+          cb(d[0]);
+        } else cb(null);
       });
+    });
   }
 
   function boot() {
