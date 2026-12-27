@@ -128,11 +128,14 @@
     if (!host) return;
     var c = readCache();
     var today = todayISO();
-    if (c && c.day === today && c.tip) { render(c.tip); return; }
+    /* only a tip that came from the database is worth keeping for the day;
+       a built-in one is already precached, and caching it would hide a tip
+       added to the database later the same day */
+    if (c && c.day === today && c.tip && c.tip.src === 'db') { render(c.tip); return; }
     fetchTip(function (tip) {
       if (tip) { writeCache({ day: today, tip: tip }); render(tip); return; }
       var b = bundled();
-      if (b) { writeCache({ day: today, tip: b }); render(b); }
+      if (b) render(b);
     });
   }
 
