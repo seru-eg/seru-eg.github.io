@@ -40,6 +40,16 @@
     return col + '=' + op + '.' + A.todayISO();
   }
 
+  function hideTitleFields() {
+    var a = A.$('tTitleAr'), b = A.$('tTitleEn');
+    [a, b].forEach(function (el) {
+      if (!el) return;
+      var box = el.parentNode;
+      if (box && box.nodeName !== 'FORM' && box.nodeName !== 'BODY') box.style.display = 'none';
+      else el.style.display = 'none';
+    });
+  }
+
   function dateHint() {
     var el = A.$('tDay');
     if (!el || !dateCol) return;
@@ -90,7 +100,6 @@
     h += '<div class="add-lod">';
     h += '<p class="day">' + A.esc(A.fmtDate(tip.day)) + ' · ' +
       (tip.src === 'db' ? T('من لوحة الإدارة', 'From the admin panel') : T('من أرشيف سرو', 'From the SERU archive')) + '</p>';
-    h += '<h2 data-ar="' + A.esc(tip.title_ar || '') + '" data-en="' + A.esc(tip.title_en || tip.title_ar || '') + '">' + A.esc(tip.title_ar || '') + '</h2>';
     h += '<p class="body" data-ar="' + A.esc(tip.body_ar || '') + '" data-en="' + A.esc(tip.body_en || tip.body_ar || '') + '">' + A.esc(tip.body_ar || '') + '</p>';
     if (!compact) {
       h += '<div class="foot">' + T('معلومات عامة للتعريف، مش استشارة قانونية لحالة معينة. النص الرسمي للقانون هو المرجع.', 'General information, not legal advice on a particular case. The official text of the law is the reference.') + '</div>';
@@ -111,7 +120,7 @@
     };
     if (!A.configured) { fallback(); return; }
     if (!dateCol) { resolveDateCol(function () { loadToday(); }); return; }
-    A.api('GET', '/rest/v1/daily_tips?select=' + dateCol + ',title_ar,title_en,body_ar,body_en&active=eq.true&' +
+    A.api('GET', '/rest/v1/daily_tips?select=' + dateCol + ',body_ar,body_en&active=eq.true&' +
       dateQ(dateCol) + '&order=' + dateCol + '.desc&limit=1', null, function (st, d) {
         if (st === 200 && d && d.length && d[0].body_ar) {
           d[0].day = stampDate(d[0], dateCol);
@@ -140,13 +149,13 @@
     };
     if (!A.configured) { renderBuiltin(); return; }
     if (!dateCol) { resolveDateCol(function () { loadArchive(); }); return; }
-    A.api('GET', '/rest/v1/daily_tips?select=' + dateCol + ',title_ar,title_en,body_ar,body_en&active=eq.true&' +
+    A.api('GET', '/rest/v1/daily_tips?select=' + dateCol + ',body_ar,body_en&active=eq.true&' +
       dateQ(dateCol, 'lt') + '&order=' + dateCol + '.desc&limit=14', null, function (st, d) {
         if (st !== 200 || !d || !d.length) { renderBuiltin(); return; }
         var h = '<ul class="add-lod-list">';
         for (var i = 0; i < d.length; i++) {
           h += '<li><span class="d">' + A.esc(A.fmtDate(stampDate(d[i], dateCol))) + '</span>';
-          h += '<span class="t" data-ar="' + A.esc(d[i].title_ar || '') + '" data-en="' + A.esc(d[i].title_en || d[i].title_ar || '') + '">' + A.esc(d[i].title_ar || '') + '</span>';
+          h += '<span class="t">' + A.esc((d[i].body_ar || '').slice(0, 60)) + '</span>';
           h += '<p style="margin:4px 0 0" data-ar="' + A.esc(d[i].body_ar || '') + '" data-en="' + A.esc(d[i].body_en || d[i].body_ar || '') + '">' + A.esc(d[i].body_ar || '') + '</p></li>';
         }
         h += '</ul>';
@@ -173,8 +182,9 @@
     if (!box) return;
     box.innerHTML = '<p class="loading">' + T('بيتم التحميل...', 'Loading...') + '</p>';
     A.relang();
+    hideTitleFields();
     if (!dateCol) { resolveDateCol(function () { loadList(); }); return; }
-    A.api('GET', '/rest/v1/daily_tips?select=id,' + dateCol + ',title_ar,title_en,body_ar,body_en,active&order=' + dateCol + '.desc&limit=40', null, function (st, d) {
+    A.api('GET', '/rest/v1/daily_tips?select=id,' + dateCol + ',body_ar,body_en,active&order=' + dateCol + '.desc&limit=40', null, function (st, d) {
       if (st !== 200 || !d) {
         box.innerHTML = '<div class="add-empty">' + T('تعذر تحميل القائمة. اتأكد إن جدول النصائح متظبط وإنك داخل بحساب الأدمن.', 'Could not load the list. Check that the tips table exists and that you are signed in as the administrator.') + '</div>';
         A.relang();
@@ -191,7 +201,7 @@
       for (var i = 0; i < d.length; i++) {
         var t = d[i];
         h += '<tr><td class="add-mono">' + A.esc(A.fmtDate(stampDate(t, dateCol))) + '</td>' +
-          '<td>' + A.esc(t.title_ar || '') + '</td>' +
+          '<td>' + A.esc((t.body_ar || '').slice(0, 60)) + '</td>' +
           '<td class="num">' + (t.active ? '✓' : '—') + '</td>' +
           '<td class="num"><button class="btn btn-ghost btn-sm" type="button" data-edit="' + A.esc(t.id) + '">' + T('تعديل', 'Edit') + '</button> ' +
           '<button class="btn btn-ghost btn-sm" type="button" data-del="' + A.esc(t.id) + '">' + T('حذف', 'Delete') + '</button></td></tr>';
@@ -212,8 +222,6 @@
     for (i = 0; i < rows.length; i++) {
       if (String(rows[i].id) === String(id)) {
         A.$('tDay').value = stampDate(rows[i], dateCol);
-        A.$('tTitleAr').value = rows[i].title_ar || '';
-        A.$('tTitleEn').value = rows[i].title_en || '';
         A.$('tBodyAr').value = rows[i].body_ar || '';
         A.$('tBodyEn').value = rows[i].body_en || '';
         A.$('tActive').checked = !!rows[i].active;
@@ -237,7 +245,6 @@
     if (!dateCol) { resolveDateCol(function () { saveTip(); }); return; }
     var m = A.$('tMsg');
     var day = A.$('tDay').value;
-    var tAr = A.$('tTitleAr').value;
     var bAr = A.$('tBodyAr').value;
     var needsDate = !!dateCol && dateCol !== 'created_at';
     if ((needsDate && !day) || !bAr) {
@@ -247,7 +254,6 @@
       return;
     }
     var body = {
-      title_ar: tAr, title_en: A.$('tTitleEn').value,
       body_ar: bAr, body_en: A.$('tBodyEn').value, active: !!A.$('tActive').checked
     };
     if (needsDate) body[dateCol] = day;

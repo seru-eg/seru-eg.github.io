@@ -74,7 +74,6 @@
     var h = '';
     h += '<section class="sec lod-sec"><div class="wrap"><div class="lod-card">';
     h += '<p class="lod-eyebrow" data-ar="قانون النهارده" data-en="Law of the day">قانون النهارده</p>';
-    h += '<h2 data-ar="' + esc(title || '') + '" data-en="' + esc(tip.title_en || title || '') + '">' + esc(title || '') + '</h2>';
     h += '<p class="lod-body" data-ar="' + esc(body || '') + '" data-en="' + esc(tip.body_en || body || '') + '">' + esc(body || '') + '</p>';
     h += '<div class="lod-foot"><span class="lod-date" data-ar="' + esc(fmtDate(tip.day)) + '" data-en="' + esc(fmtDate(tip.day)) + '">' + esc(fmtDate(tip.day)) + '</span>';
     h += '<a href="law-of-day.html" data-ar="كل النصائح" data-en="All tips">كل النصائح</a></div>';
@@ -108,7 +107,7 @@
     if (!A || !A.configured) { cb(null); return; }
     resolveDateCol(function (col) {
       if (!col) { cb(null); return; }
-      var q = '/rest/v1/daily_tips?select=' + col + ',title_ar,title_en,body_ar,body_en&active=eq.true&';
+      var q = '/rest/v1/daily_tips?select=' + col + ',body_ar,body_en&active=eq.true&';
       q += col === 'created_at'
         ? 'created_at=lte.' + encodeURIComponent(new Date().toISOString())
         : col + '=lte.' + todayISO();
