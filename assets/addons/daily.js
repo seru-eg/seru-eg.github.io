@@ -196,7 +196,7 @@
         return;
       }
       var h = '<div class="add-tbl-wrap"><table class="add-tbl"><thead><tr>' +
-        '<th>' + T('اليوم', 'Day') + '</th><th>' + T('العنوان', 'Title') + '</th>' +
+        '<th>' + T('اليوم', 'Day') + '</th><th>' + T('النص', 'Text') + '</th>' +
         '<th>' + T('ظاهر', 'Live') + '</th><th>' + T('تعديل', 'Edit') + '</th></tr></thead><tbody>';
       for (var i = 0; i < d.length; i++) {
         var t = d[i];
